@@ -1,2 +1,0 @@
-00a9defd78831aff2e701dbfb033409689acd3df7f478993678efdf847d0009e  X-FOR_Quantum_Resilience_v4.7-dev_National_Interest_COMPLETED.zip
-fb737ac5fab843230a7517ccbc28c42b80a85a643793c71b4a98f54d795fff97  X-FOR_v4.7-dev_FINAL_VALIDATION_REPORT.md
