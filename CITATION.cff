@@ -1,18 +1,19 @@
 
 cff-version: 1.2.0
-message: "If you use or reference the X-FOR framework, please cite this repository."
+message: "If you use or reference X-FOR v4.7-dev, please cite this software."
 title: "X-FOR: Critical Infrastructure Resilience Framework"
-abstract: >-
-  X-FOR (eXtended Forensic & Operational Resilience) is an independently
-  developed research framework investigating the integration of cybersecurity
-  architectures, digital forensic traceability, threat modeling, operational
-  resilience, and cryptographic readiness in critical infrastructure.
+abstract: >
+  X-FOR (eXtended Forensic-Oriented Resilience) is an independently
+  developed research framework investigating the integration of
+  cybersecurity architectures, digital forensic traceability, threat
+  modeling, operational resilience, and cryptographic readiness
+  in critical infrastructure.
 authors:
   - family-names: Cabrera
     given-names: "Diogo Sérgio"
     affiliation: "Independent Research and Development"
 date-released: "2026-12-17"
-version: "4.6"
+version: "4.7-dev"
 type: software
-license: LicenseRef-All-Rights-Reserved
 repository-code: "https://github.com/dscabrera2026/X-FOR-Critical-Infrastructure"
+
