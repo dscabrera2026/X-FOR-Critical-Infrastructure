@@ -5,9 +5,9 @@ title: "X-FOR: Critical Infrastructure Resilience Framework"
 abstract: >
   X-FOR (eXtended Forensic-Oriented Resilience) is an independently
   developed research framework investigating the integration of
-  cybersecurity architectures, digital forensic traceability, threat
-  modeling, operational resilience, and cryptographic readiness
-  in critical infrastructure.
+  cybersecurity architectures, digital forensic traceability,
+  threat modeling, operational resilience, and cryptographic
+  readiness in critical infrastructure.
 authors:
   - family-names: Cabrera
     given-names: "Diogo Sérgio"
