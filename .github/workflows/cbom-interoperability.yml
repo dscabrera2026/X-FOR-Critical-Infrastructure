@@ -1,0 +1,63 @@
+name: CBOM interoperability validation
+
+on:
+  push:
+    branches:
+      - research/v4.8.1-cbom-spec
+  pull_request:
+    branches:
+      - main
+      - research/v4.8.1-cbom-spec
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests-and-cbom-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure Git object format for this repository
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+        with:
+          ref: research/v4.8.1-cbom-spec
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest -r requirements-cbom-validation.txt
+      - name: Run CBOM regression tests
+        run: python -m pytest -q tests/test_cbom_interop.py
+      - name: Download pinned official CycloneDX 1.7 schemas
+        env:
+          SCHEMA_REVISION: 52dc6af1178c975df9b4e880ed34fee682daa7de
+        run: |
+          mkdir -p /tmp/cyclonedx-schema
+          base="https://raw.githubusercontent.com/CycloneDX/specification/$SCHEMA_REVISION/schema"
+          curl --fail --silent --show-error "$base/bom-1.7.schema.json" -o /tmp/cyclonedx-schema/bom-1.7.schema.json
+          curl --fail --silent --show-error "$base/cryptography-defs.schema.json" -o /tmp/cyclonedx-schema/cryptography-defs.schema.json
+          curl --fail --silent --show-error "$base/jsf-0.82.schema.json" -o /tmp/cyclonedx-schema/jsf-0.82.schema.json
+      - name: Export example and validate official schema
+        run: |
+          python scripts/xfor_cbom.py export examples/crypto_inventory_synthetic.json /tmp/xfor.cbom.json --component-name "X-FOR Synthetic Inventory" --component-version "4.8.1-experimental"
+          python scripts/validate_cbom_schema.py /tmp/xfor.cbom.json --schema /tmp/cyclonedx-schema/bom-1.7.schema.json --cryptography-defs /tmp/cyclonedx-schema/cryptography-defs.schema.json --jsf-schema /tmp/cyclonedx-schema/jsf-0.82.schema.json
+
+      - name: Install independent cdxgen validator
+        run: npm install --global @cdxgen/cdxgen@13.10.1
+      - name: Independently parse and validate generated CBOM with cdxgen
+        run: |
+          set +e
+          cdx-validate -i /tmp/xfor.cbom.json --no-deep -r json -o /tmp/cdxgen-validation.json --fail-severity critical
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ] && [ "$status" -ne 3 ]; then exit "$status"; fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/cdxgen-validation.json").read_text(encoding="utf-8"))
+          if report.get("schemaValid") is not True:
+              raise SystemExit(f"cdxgen schema validation failed: {report}")
+          print("cdxgen independently parsed the CBOM and reports schemaValid=true")
+          PY

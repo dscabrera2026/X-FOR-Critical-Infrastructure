@@ -182,3 +182,13 @@ Research interests:
 Independent Research and Development.
 
 © 2026 Diogo Sérgio Cabrera. All Rights Reserved.
+
+
+## Experimental Research Notes
+
+- [CycloneDX CBOM Interoperability Specification](research/CBOM_INTEROPERABILITY_SPECIFICATION.md) — proposed metadata exchange boundary, evidence semantics, secret-handling constraints, and validation gates. This is a research specification, not an announcement of a public implementation or production capability.
+
+
+## Experimental Research Implementation
+
+- [CycloneDX CBOM interoperability](research/CBOM_INTEROPERABILITY_SPECIFICATION.md) — experimental, metadata-only Python adapter, regression tests, and pinned-schema validation workflow. It is not a production scanner or stable framework release.
