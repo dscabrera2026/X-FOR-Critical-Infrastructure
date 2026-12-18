@@ -34,3 +34,8 @@ Copyright © 2026 Diogo Sérgio Cabrera.
 All Rights Reserved.
 
 No license is granted for unauthorized reproduction, distribution, modification, or commercial exploitation.
+
+
+## [Unreleased] — Research documentation
+- Added an experimental research specification describing a proposed metadata-only X-FOR/CycloneDX CBOM interoperability boundary and validation requirements.
+- No source implementation, release, production capability, or independent schema conformance is published by this documentation change.
