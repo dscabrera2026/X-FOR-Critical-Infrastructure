@@ -16,6 +16,8 @@ jobs:
   python-tests-and-cbom-schema:
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git object format for this repository
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: research/v4.8.1-cbom-spec
