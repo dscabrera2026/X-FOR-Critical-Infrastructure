@@ -43,3 +43,21 @@ jobs:
         run: |
           python scripts/xfor_cbom.py export examples/crypto_inventory_synthetic.json /tmp/xfor.cbom.json --component-name "X-FOR Synthetic Inventory" --component-version "4.8.1-experimental"
           python scripts/validate_cbom_schema.py /tmp/xfor.cbom.json --schema /tmp/cyclonedx-schema/bom-1.7.schema.json --cryptography-defs /tmp/cyclonedx-schema/cryptography-defs.schema.json --jsf-schema /tmp/cyclonedx-schema/jsf-0.82.schema.json
+
+      - name: Install independent cdxgen validator
+        run: npm install --global @cdxgen/cdxgen@13.10.1
+      - name: Independently parse and validate generated CBOM with cdxgen
+        run: |
+          set +e
+          cdx-validate -i /tmp/xfor.cbom.json --no-deep -r json -o /tmp/cdxgen-validation.json --fail-severity critical
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ] && [ "$status" -ne 3 ]; then exit "$status"; fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/cdxgen-validation.json").read_text(encoding="utf-8"))
+          if report.get("schemaValid") is not True:
+              raise SystemExit(f"cdxgen schema validation failed: {report}")
+          print("cdxgen independently parsed the CBOM and reports schemaValid=true")
+          PY
