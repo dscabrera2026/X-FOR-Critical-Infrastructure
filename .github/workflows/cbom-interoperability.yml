@@ -1,0 +1,41 @@
+name: CBOM interoperability validation
+
+on:
+  push:
+    branches:
+      - research/v4.8.1-cbom-spec
+  pull_request:
+    branches:
+      - main
+      - research/v4.8.1-cbom-spec
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests-and-cbom-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest -r requirements-cbom-validation.txt
+      - name: Run CBOM regression tests
+        run: python -m pytest -q tests/test_cbom_interop.py
+      - name: Download pinned official CycloneDX 1.7 schemas
+        env:
+          SCHEMA_REVISION: 52dc6af1178c975df9b4e880ed34fee682daa7de
+        run: |
+          mkdir -p /tmp/cyclonedx-schema
+          base="https://raw.githubusercontent.com/CycloneDX/specification/$SCHEMA_REVISION/schema"
+          curl --fail --silent --show-error "$base/bom-1.7.schema.json" -o /tmp/cyclonedx-schema/bom-1.7.schema.json
+          curl --fail --silent --show-error "$base/cryptography-defs.schema.json" -o /tmp/cyclonedx-schema/cryptography-defs.schema.json
+          curl --fail --silent --show-error "$base/jsf-0.82.schema.json" -o /tmp/cyclonedx-schema/jsf-0.82.schema.json
+      - name: Export example and validate official schema
+        run: |
+          python scripts/xfor_cbom.py export examples/crypto_inventory_synthetic.json /tmp/xfor.cbom.json --component-name "X-FOR Synthetic Inventory" --component-version "4.8.1-experimental"
+          python scripts/validate_cbom_schema.py /tmp/xfor.cbom.json --schema /tmp/cyclonedx-schema/bom-1.7.schema.json --cryptography-defs /tmp/cyclonedx-schema/cryptography-defs.schema.json --jsf-schema /tmp/cyclonedx-schema/jsf-0.82.schema.json

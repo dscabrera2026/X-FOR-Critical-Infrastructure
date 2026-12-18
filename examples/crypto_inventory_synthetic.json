@@ -1,0 +1,11 @@
+{
+  "dataset_type": "synthetic_demonstration_only",
+  "notice": "Fictional fixtures only; no real operator or infrastructure is represented.",
+  "assets": [
+    {"asset_id":"SYN-HC-PKI-01","sector":"healthcare","algorithm":"RSA-2048","criticality":"critical","internet_exposed":true,"data_retention_years":15,"dependency_count":14,"evidence_status":"incomplete","updateability":"limited"},
+    {"asset_id":"SYN-ENERGY-ROOT-01","sector":"energy","algorithm":"ECDSA-P256","criticality":"critical","internet_exposed":false,"data_retention_years":12,"firmware_or_root_of_trust":true,"updateability":"difficult","evidence_status":"verified"},
+    {"asset_id":"SYN-TELCO-KEX-01","sector":"telecommunications","algorithm":"ECDH-P256","criticality":"high","internet_exposed":true,"data_retention_years":8,"dependency_count":20,"evidence_status":"incomplete"},
+    {"asset_id":"SYN-ENERGY-AES-01","sector":"energy","algorithm":"AES-256","criticality":"critical","internet_exposed":false,"data_retention_years":10,"evidence_status":"verified"},
+    {"asset_id":"SYN-HC-PQC-01","sector":"healthcare","algorithm":"ML-KEM-768","criticality":"high","internet_exposed":true,"evidence_status":"incomplete"}
+  ]
+}

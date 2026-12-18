@@ -1,57 +1,59 @@
-# X-FOR — Experimental CycloneDX CBOM Interoperability Specification
+# X-FOR — Experimental CycloneDX CBOM Interoperability
 
-**Status:** research specification; not a production capability announcement.  
+**Status:** experimental research implementation; not a production capability.  
 **Date:** 2026-12-18  
 **Framework:** X-FOR — eXtended Forensic-Oriented Resilience
 
-## Purpose
+## Purpose and boundary
 
-This document records a proposed interoperability direction for cryptographic inventory metadata between X-FOR and CycloneDX CBOM. It is deliberately a specification and research note, not a claim that the public repository contains an implementation, scanner, or validated CBOM producer/consumer.
+This branch introduces a narrowly scoped Python adapter for exchanging X-FOR cryptographic inventory metadata with CycloneDX CBOM. It exports algorithm assets as CycloneDX 1.7 and imports algorithm assets from CBOM 1.6/1.7 documents. The implementation is intentionally separate from the framework's restricted core.
 
-## Proposed exchange boundary
+## Data model
 
-The experimental adapter developed in a separate, non-public working copy currently maps X-FOR inventory records to CycloneDX cryptographic assets of type `algorithm`, and reads algorithm assets from CBOM 1.6/1.7 documents.
+The adapter maps inventory records to CycloneDX components with type cryptographic-asset, cryptoProperties.assetType=algorithm, and algorithmProperties. Selected X-FOR inventory fields are preserved in namespaced xfor: component properties.
 
-The intended mapping uses:
-
-- CycloneDX `bomFormat: CycloneDX`;
-- CycloneDX `specVersion: 1.7` for current export;
-- `type: cryptographic-asset`;
-- `cryptoProperties.assetType: algorithm`;
-- `cryptoProperties.algorithmProperties` for algorithm attributes;
-- a namespaced `xfor:` property prefix for selected X-FOR triage metadata.
+Recognized primitives follow the CycloneDX 1.7 vocabulary. Unknown or ambiguous algorithms remain unknown. NIST security categories are emitted only for exact recognized standardized parameter-set identifiers; partial or vendor-suffixed names do not inherit a category.
 
 ## Information safety
 
-The exchange must remain metadata-only. It must not export private keys, secret keys, passwords, access tokens, credentials, or key material. Related cryptographic material objects are outside the current X-FOR algorithm-triage model and must not be converted by inference.
+The exchange is metadata-only. It does not export or import private keys, secret keys, passwords, access tokens, credentials, or related key material. Non-algorithm cryptographic asset types are skipped by this adapter. Do not place secrets in inventories or CBOM files supplied to it.
 
 ## Evidence semantics
 
-An exported CBOM describes supplied inventory claims. Export does not prove that the asset was discovered on a live system, that the algorithm is actually in use, or that the evidence is accurate. Each asset needs a source, collection method, collection timestamp, confidence level, and validation status before any claim of verified discovery can be made.
+An exported CBOM describes supplied inventory claims. It does not prove that assets were discovered on a live system, that an algorithm is in use, or that any claim is accurate. executionEnvironment is omitted unless the inventory explicitly supplies a valid CycloneDX 1.7 value; even then it remains a supplied assertion, not independently discovered runtime evidence.
 
-The proposed adapter currently uses an assumed software execution environment when that field is not grounded in observed evidence. This assumption must never be presented as discovered runtime fact; future schema mapping should require explicit provenance or leave the field unset.
+The current inventory model does not yet enforce source, collection method, confidence, or validation evidence. Such provenance is a planned extension, not a completed capability.
 
-## Scope limitations
+## Current limitations
 
-The separate experimental adapter supports algorithm assets only. Certificate, protocol, key-material, and hardware asset types require additional explicit X-FOR data models and privacy controls. This specification is not a cryptographic scanner, compliance assessor, certification, or production hardening result.
+- Algorithm assets only; certificate, protocol, hardware and related-material models remain out of scope.
+- The adapter is not a discovery scanner, cryptographic auditor, compliance assessor, certification, or production deployment.
+- The current dataset is synthetic and must not be represented as operational evidence.
+- Schema validation is delegated to a separate command using pinned official CycloneDX 1.7 schemas.
+- Independent interoperability testing with additional CBOM producers and consumers remains pending.
 
-## Required validation gates
+## Reproducible commands
 
-1. Validate emitted and accepted CBOM documents against the complete official CycloneDX 1.7 JSON Schema.
-2. Test with at least two independently maintained CBOM producers/consumers.
-3. Test large inventories, duplicate identifiers, malformed input, Unicode identifiers, and round-trip stability.
-4. Test secret redaction with sentinel values and negative test fixtures.
-5. Preserve provenance and distinguish user-supplied, automatically discovered, vendor-documented, and independently verified data.
-6. Ensure unknown algorithms remain unknown and require manual discovery; do not silently classify them as safe.
-7. Keep results synthetic unless an authorized real inventory is supplied.
+    python -m pip install pytest -r requirements-cbom-validation.txt
+    python -m pytest -q tests/test_cbom_interop.py
+    python scripts/xfor_cbom.py export examples/crypto_inventory_synthetic.json /tmp/xfor.cbom.json --component-name "X-FOR Synthetic Inventory" --component-version "4.8.1-experimental"
+    python scripts/xfor_cbom.py import /tmp/xfor.cbom.json /tmp/xfor.inventory.json
 
-## Research references
+The GitHub Actions workflow downloads official JSON schemas at pinned revision 52dc6af1178c975df9b4e880ed34fee682daa7de, runs regression tests, and validates a synthetic export.
 
+## Acceptance gates
+
+1. Official schema validation workflow must pass.
+2. At least two independent CBOM producer/consumer tools must interoperate with the adapter.
+3. Large inventory, Unicode, malformed-input, and round-trip tests must pass.
+4. Provenance fields and evidence classification must be added before treating inventory as verified discovery.
+
+## References
+
+- CycloneDX 1.7 JSON schema: https://github.com/CycloneDX/specification/blob/52dc6af1178c975df9b4e880ed34fee682daa7de/schema/bom-1.7.schema.json
+- CycloneDX cryptography definitions: https://github.com/CycloneDX/specification/blob/52dc6af1178c975df9b4e880ed34fee682daa7de/schema/cryptography-defs.schema.json
 - CycloneDX CBOM guide: https://github.com/CycloneDX/guides/blob/main/CBOM/en/0x10-Introduction.md
-- CycloneDX specification repository and schemas: https://github.com/CycloneDX/specification
-- CycloneDX cryptographic algorithm use case: https://cyclonedx.org/use-cases/cryptographic-algorithm/
-- CycloneDX authoritative CBOM guide: https://cyclonedx.org/guides/OWASP_CycloneDX-Authoritative-Guide-to-CBOM-en.pdf
 
 ## Publication note
 
-This document is a proposed public research specification. It does not publish the private experimental adapter, test suite, operational configuration, or implementation internals. No production deployment or independent conformance assessment is claimed.
+This is an experimental research contribution. No stable X-FOR release, production deployment, certification, or independent conformance review is claimed.
