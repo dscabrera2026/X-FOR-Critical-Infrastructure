@@ -1,0 +1,532 @@
+﻿2026-12-20T13:39:59.8937789Z Current runner version: '2.338.2'
+2026-12-20T13:39:59.8962629Z ##[group]Runner Image Provisioner
+2026-12-20T13:39:59.8963359Z Hosted Compute Agent
+2026-12-20T13:39:59.8963927Z Version: 20261207.648
+2026-12-20T13:39:59.8964470Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-20T13:39:59.8965082Z Build Date: 2026-12-07T12:11:09Z
+2026-12-20T13:39:59.8965735Z Worker ID: {c09ac277-303d-41e3-931a-65d67810318d}
+2026-12-20T13:39:59.8966324Z Region: westus2
+2026-12-20T13:39:59.8966768Z Cloud: Azure
+2026-12-20T13:39:59.8967274Z ##[endgroup]
+2026-12-20T13:39:59.8968527Z ##[group]Operating System
+2026-12-20T13:39:59.8969141Z Ubuntu
+2026-12-20T13:39:59.8970076Z 26.04.1
+2026-12-20T13:39:59.8970516Z LTS
+2026-12-20T13:39:59.8970920Z ##[endgroup]
+2026-12-20T13:39:59.8971259Z ##[group]Runner Image
+2026-12-20T13:39:59.8971651Z Image: ubuntu-26.04
+2026-12-20T13:39:59.8972027Z Version: 20261214.36.1
+2026-12-20T13:39:59.8972793Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-20T13:39:59.8973601Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-20T13:39:59.8974150Z ##[endgroup]
+2026-12-20T13:39:59.8974836Z ##[group]GITHUB_TOKEN Permissions
+2026-12-20T13:39:59.8976144Z Contents: read
+2026-12-20T13:39:59.8976484Z Metadata: read
+2026-12-20T13:39:59.8976818Z ##[endgroup]
+2026-12-20T13:39:59.8978277Z Secret source: Actions
+2026-12-20T13:39:59.8978776Z Cache mode: write
+2026-12-20T13:39:59.8979245Z Prepare workflow directory
+2026-12-20T13:39:59.9183425Z Prepare all required actions
+2026-12-20T13:39:59.9226008Z Getting action download info
+2026-12-20T13:40:00.3678294Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-20T13:40:00.4396481Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-20T13:40:00.5125333Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-20T13:40:00.6205888Z Complete job name: validate-and-timestamp
+2026-12-20T13:40:00.6787921Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-20T13:40:00.6788504Z with:
+2026-12-20T13:40:00.6788834Z   repository: dscabrera2026/X-FOR-Critical-Infrastructure
+2026-12-20T13:40:00.6791355Z   token: ***
+2026-12-20T13:40:00.6791611Z   ssh-strict: true
+2026-12-20T13:40:00.6791869Z   ssh-user: git
+2026-12-20T13:40:00.6792136Z   persist-credentials: true
+2026-12-20T13:40:00.6792421Z   clean: true
+2026-12-20T13:40:00.6792709Z   sparse-checkout-cone-mode: true
+2026-12-20T13:40:00.6793015Z   fetch-depth: 1
+2026-12-20T13:40:00.6793275Z   fetch-tags: false
+2026-12-20T13:40:00.6793551Z   show-progress: true
+2026-12-20T13:40:00.6793812Z   lfs: false
+2026-12-20T13:40:00.6794057Z   submodules: false
+2026-12-20T13:40:00.6794323Z   set-safe-directory: true
+2026-12-20T13:40:00.6794642Z   allow-unsafe-pr-checkout: false
+2026-12-20T13:40:00.6795031Z ##[endgroup]
+2026-12-20T13:40:00.7466251Z Syncing repository: dscabrera2026/X-FOR-Critical-Infrastructure
+2026-12-20T13:40:00.7468190Z ##[group]Getting Git version info
+2026-12-20T13:40:00.7469069Z Working directory is '/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure'
+2026-12-20T13:40:00.7470560Z [command]/usr/bin/git version
+2026-12-20T13:40:00.7471034Z git version 2.56.1
+2026-12-20T13:40:00.7474570Z ##[endgroup]
+2026-12-20T13:40:00.7483853Z Temporarily overriding HOME='/home/runner/work/_temp/318049a3-6d2e-4250-b2d9-a8dcc3a17add' before making global git config changes
+2026-12-20T13:40:00.7485153Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T13:40:00.7487369Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure
+2026-12-20T13:40:00.7544432Z Deleting the contents of '/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure'
+2026-12-20T13:40:00.7546452Z ##[group]Determining repository object format
+2026-12-20T13:40:00.7547388Z Detected SHA-256 repository object format
+2026-12-20T13:40:00.7548484Z ##[endgroup]
+2026-12-20T13:40:00.7549186Z ##[group]Initializing the repository
+2026-12-20T13:40:00.7551817Z [command]/usr/bin/git init --object-format=sha256 /home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure
+2026-12-20T13:40:00.7633778Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-20T13:40:00.7635549Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-20T13:40:00.7636616Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-20T13:40:00.7637469Z hint: call:
+2026-12-20T13:40:00.7638223Z hint:
+2026-12-20T13:40:00.7638825Z hint: 	git config --global init.defaultBranch <name>
+2026-12-20T13:40:00.7639392Z hint:
+2026-12-20T13:40:00.7640125Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-20T13:40:00.7640958Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-20T13:40:00.7641641Z hint:
+2026-12-20T13:40:00.7642025Z hint: 	git branch -m <name>
+2026-12-20T13:40:00.7642462Z hint:
+2026-12-20T13:40:00.7643024Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-20T13:40:00.7644224Z Initialized empty Git repository in /home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git/
+2026-12-20T13:40:00.7652440Z [command]/usr/bin/git remote add origin https://github.com/dscabrera2026/X-FOR-Critical-Infrastructure
+2026-12-20T13:40:00.7706334Z ##[endgroup]
+2026-12-20T13:40:00.7717955Z ##[group]Disabling automatic garbage collection
+2026-12-20T13:40:00.7718809Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-20T13:40:00.7764230Z ##[endgroup]
+2026-12-20T13:40:00.7765065Z ##[group]Setting up auth
+2026-12-20T13:40:00.7765831Z Removing SSH command configuration
+2026-12-20T13:40:00.7769417Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T13:40:00.7803004Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T13:40:00.8144810Z Removing HTTP extra header
+2026-12-20T13:40:00.8148677Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T13:40:00.8175922Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T13:40:00.8385032Z Removing includeIf entries pointing to credentials config files
+2026-12-20T13:40:00.8390160Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T13:40:00.8425448Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T13:40:00.8644025Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-20T13:40:00.8676425Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git.path /home/runner/work/_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:00.8704338Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:00.8763280Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:00.8790486Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:00.8816063Z ##[endgroup]
+2026-12-20T13:40:00.8816559Z ##[group]Fetching the repository
+2026-12-20T13:40:00.8821210Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b:refs/remotes/origin/ci/phase2-core-cyclonedx16-2026-12-20
+2026-12-20T13:40:01.1267768Z From https://github.com/dscabrera2026/X-FOR-Critical-Infrastructure
+2026-12-20T13:40:01.1268718Z  * [new ref]         e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b -> origin/ci/phase2-core-cyclonedx16-2026-12-20
+2026-12-20T13:40:01.1274856Z [command]/usr/bin/git branch --list --remote origin/ci/phase2-core-cyclonedx16-2026-12-20
+2026-12-20T13:40:01.1298222Z   origin/ci/phase2-core-cyclonedx16-2026-12-20
+2026-12-20T13:40:01.1303954Z [command]/usr/bin/git rev-parse refs/remotes/origin/ci/phase2-core-cyclonedx16-2026-12-20
+2026-12-20T13:40:01.1323045Z e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b
+2026-12-20T13:40:01.1325972Z ##[endgroup]
+2026-12-20T13:40:01.1326629Z ##[group]Determining the checkout info
+2026-12-20T13:40:01.1327350Z ##[endgroup]
+2026-12-20T13:40:01.1328441Z [command]/usr/bin/git sparse-checkout disable
+2026-12-20T13:40:01.1368046Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-20T13:40:01.1393216Z ##[group]Checking out the ref
+2026-12-20T13:40:01.1396020Z [command]/usr/bin/git checkout --progress --force -B ci/phase2-core-cyclonedx16-2026-12-20 refs/remotes/origin/ci/phase2-core-cyclonedx16-2026-12-20
+2026-12-20T13:40:01.1448929Z Switched to a new branch 'ci/phase2-core-cyclonedx16-2026-12-20'
+2026-12-20T13:40:01.1453005Z branch 'ci/phase2-core-cyclonedx16-2026-12-20' set up to track 'origin/ci/phase2-core-cyclonedx16-2026-12-20'.
+2026-12-20T13:40:01.1456703Z ##[endgroup]
+2026-12-20T13:40:01.1492168Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T13:40:01.1514193Z e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b
+2026-12-20T13:40:01.1778958Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-20T13:40:01.1779396Z with:
+2026-12-20T13:40:01.1779867Z   python-version: 3.13
+2026-12-20T13:40:01.1780141Z   check-latest: false
+2026-12-20T13:40:01.1782383Z   token: ***
+2026-12-20T13:40:01.1782719Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-20T13:40:01.1783164Z   update-environment: true
+2026-12-20T13:40:01.1783444Z   allow-prereleases: false
+2026-12-20T13:40:01.1783716Z   freethreaded: false
+2026-12-20T13:40:01.1783976Z ##[endgroup]
+2026-12-20T13:40:01.2574186Z ##[group]Installed versions
+2026-12-20T13:40:01.2634243Z Successfully set up CPython (3.13.18)
+2026-12-20T13:40:01.2635058Z ##[endgroup]
+2026-12-20T13:40:01.2781786Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:01.2782215Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:01.2782669Z [36;1mcommand -v zstd >/dev/null || { sudo apt-get update && sudo apt-get install -y zstd; }[0m
+2026-12-20T13:40:01.2783389Z [36;1mcat ci-payload/xfor-core-source.tar.zst.b64.part-* | base64 --decode > "${RUNNER_TEMP}/xfor-core-source.tar.zst"[0m
+2026-12-20T13:40:01.2783945Z [36;1mcd "${RUNNER_TEMP}"[0m
+2026-12-20T13:40:01.2784380Z [36;1msha256sum -c "${GITHUB_WORKSPACE}/ci-payload/xfor-core-source.tar.zst.sha256"[0m
+2026-12-20T13:40:01.2784862Z [36;1mmkdir -p "${RUNNER_TEMP}/xfor-source"[0m
+2026-12-20T13:40:01.2785375Z [36;1mzstd -dc "${RUNNER_TEMP}/xfor-core-source.tar.zst" | tar -xf - -C "${RUNNER_TEMP}/xfor-source"[0m
+2026-12-20T13:40:01.2785971Z [36;1mecho "XFOR_SOURCE_DIR=${RUNNER_TEMP}/xfor-source" >> "${GITHUB_ENV}"[0m
+2026-12-20T13:40:01.2786416Z [36;1mmkdir -p "${RUNNER_TEMP}/ci-evidence"[0m
+2026-12-20T13:40:01.2848304Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:01.2849433Z env:
+2026-12-20T13:40:01.2850127Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.2850896Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:01.2851649Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.2852069Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.2852489Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.2852921Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:01.2853298Z ##[endgroup]
+2026-12-20T13:40:01.2984921Z xfor-core-source.tar.zst: OK
+2026-12-20T13:40:01.3100334Z ##[group]Run python -m pip install --disable-pip-version-check -r "${XFOR_SOURCE_DIR}/requirements-test.lock"
+2026-12-20T13:40:01.3101126Z [36;1mpython -m pip install --disable-pip-version-check -r "${XFOR_SOURCE_DIR}/requirements-test.lock"[0m
+2026-12-20T13:40:01.3131908Z shell: /usr/bin/bash -e {0}
+2026-12-20T13:40:01.3132205Z env:
+2026-12-20T13:40:01.3132505Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.3132962Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:01.3133416Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.3133829Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.3134371Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:01.3134793Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:01.3135198Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:01.3135584Z ##[endgroup]
+2026-12-20T13:40:01.8495788Z Collecting cffi==2.0.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 3))
+2026-12-20T13:40:01.8872481Z   Downloading cffi-2.0.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.6 kB)
+2026-12-20T13:40:01.9825140Z Collecting cryptography==46.0.4 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 4))
+2026-12-20T13:40:01.9910777Z   Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (5.7 kB)
+2026-12-20T13:40:02.2122503Z Collecting coverage==7.13.3 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 5))
+2026-12-20T13:40:02.2210165Z   Downloading coverage-7.13.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.5 kB)
+2026-12-20T13:40:02.2333792Z Collecting iniconfig==2.3.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 6))
+2026-12-20T13:40:02.2406541Z   Downloading iniconfig-2.3.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-20T13:40:02.2531885Z Collecting attrs==26.1.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 7))
+2026-12-20T13:40:02.2606385Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-20T13:40:02.2764346Z Collecting jsonschema==4.26.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 8))
+2026-12-20T13:40:02.2836509Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-20T13:40:02.2963827Z Collecting jsonschema-specifications==2025.9.1 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 9))
+2026-12-20T13:40:02.3035724Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-20T13:40:02.3189704Z Collecting referencing==0.37.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 10))
+2026-12-20T13:40:02.3262662Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-20T13:40:02.4653483Z Collecting rpds-py==2026.5.1 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 11))
+2026-12-20T13:40:02.4740528Z   Downloading rpds_py-2026.5.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-20T13:40:02.5802861Z Collecting numpy==2.3.5 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 12))
+2026-12-20T13:40:02.5878139Z   Downloading numpy-2.3.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+2026-12-20T13:40:02.6126488Z Collecting packaging==25.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 13))
+2026-12-20T13:40:02.6198390Z   Downloading packaging-25.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-20T13:40:02.6318653Z Collecting pluggy==1.6.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 14))
+2026-12-20T13:40:02.6394787Z   Downloading pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+2026-12-20T13:40:02.6517478Z Collecting pycparser==3.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 15))
+2026-12-20T13:40:02.6586563Z   Downloading pycparser-3.0-py3-none-any.whl.metadata (8.2 kB)
+2026-12-20T13:40:02.6727671Z Collecting Pygments==2.20.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 16))
+2026-12-20T13:40:02.6800256Z   Downloading pygments-2.20.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-20T13:40:02.6979853Z Collecting pytest==9.0.2 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 17))
+2026-12-20T13:40:02.7052228Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-20T13:40:02.7183084Z Collecting pytest-cov==7.0.0 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 18))
+2026-12-20T13:40:02.7257723Z   Downloading pytest_cov-7.0.0-py3-none-any.whl.metadata (31 kB)
+2026-12-20T13:40:02.7674485Z Collecting setuptools==82.0.1 (from -r /home/runner/work/_temp/xfor-source/requirements-test.lock (line 19))
+2026-12-20T13:40:02.7749150Z   Downloading setuptools-82.0.1-py3-none-any.whl.metadata (6.5 kB)
+2026-12-20T13:40:02.8212795Z Downloading cffi-2.0.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (219 kB)
+2026-12-20T13:40:02.8377567Z Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl (4.5 MB)
+2026-12-20T13:40:02.8871934Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 94.0 MB/s  0:00:00
+2026-12-20T13:40:02.8958779Z Downloading coverage-7.13.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (253 kB)
+2026-12-20T13:40:02.9057768Z Downloading iniconfig-2.3.0-py3-none-any.whl (7.5 kB)
+2026-12-20T13:40:02.9145204Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-20T13:40:02.9234441Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-20T13:40:02.9324314Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-20T13:40:02.9409967Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-20T13:40:02.9638110Z Downloading rpds_py-2026.5.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (374 kB)
+2026-12-20T13:40:02.9745057Z Downloading numpy-2.3.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.6 MB)
+2026-12-20T13:40:03.1198290Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.6/16.6 MB 114.8 MB/s  0:00:00
+2026-12-20T13:40:03.1274465Z Downloading packaging-25.0-py3-none-any.whl (66 kB)
+2026-12-20T13:40:03.1367955Z Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
+2026-12-20T13:40:03.1453756Z Downloading pycparser-3.0-py3-none-any.whl (48 kB)
+2026-12-20T13:40:03.1632663Z Downloading pygments-2.20.0-py3-none-any.whl (1.2 MB)
+2026-12-20T13:40:03.1681790Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 289.2 MB/s  0:00:00
+2026-12-20T13:40:03.1756469Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-20T13:40:03.1852100Z Downloading pytest_cov-7.0.0-py3-none-any.whl (22 kB)
+2026-12-20T13:40:03.1940285Z Downloading setuptools-82.0.1-py3-none-any.whl (1.0 MB)
+2026-12-20T13:40:03.1985019Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 260.9 MB/s  0:00:00
+2026-12-20T13:40:03.2946027Z Installing collected packages: setuptools, rpds-py, Pygments, pycparser, pluggy, packaging, numpy, iniconfig, coverage, attrs, referencing, pytest, cffi, pytest-cov, jsonschema-specifications, cryptography, jsonschema
+2026-12-20T13:40:06.5858665Z 
+2026-12-20T13:40:06.5874355Z Successfully installed Pygments-2.20.0 attrs-26.1.0 cffi-2.0.0 coverage-7.13.3 cryptography-46.0.4 iniconfig-2.3.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 numpy-2.3.5 packaging-25.0 pluggy-1.6.0 pycparser-3.0 pytest-9.0.2 pytest-cov-7.0.0 referencing-0.37.0 rpds-py-2026.5.1 setuptools-82.0.1
+2026-12-20T13:40:06.6753481Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:06.6753727Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:06.6753949Z [36;1mopenssl version | tee "${RUNNER_TEMP}/ci-evidence/openssl-version.txt"[0m
+2026-12-20T13:40:06.6754261Z [36;1mopenssl list -signature-algorithms -provider default | grep -q 'ML-DSA-65'[0m
+2026-12-20T13:40:06.6754571Z [36;1mopenssl list -kem-algorithms -provider default | grep -q 'ML-KEM-768'[0m
+2026-12-20T13:40:06.6788291Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:06.6788495Z env:
+2026-12-20T13:40:06.6788661Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6788919Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:06.6789179Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6789401Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6789747Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6789984Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:06.6790238Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:06.6790425Z ##[endgroup]
+2026-12-20T13:40:06.6867303Z OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+2026-12-20T13:40:06.6948519Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:06.6948756Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:06.6948942Z [36;1mschema_path="${RUNNER_TEMP}/bom-1.6.schema.json"[0m
+2026-12-20T13:40:06.6949219Z [36;1mhttp_status="$(curl --location --retry 3 --retry-delay 2 --silent --show-error \[0m
+2026-12-20T13:40:06.6949509Z [36;1m  --output "${schema_path}" --write-out '%{http_code}' \[0m
+2026-12-20T13:40:06.6950141Z [36;1m  "https://raw.githubusercontent.com/CycloneDX/specification/0bd48c88d1b1877c7a3536252e06893850763190/schema/bom-1.6.schema.json")"[0m
+2026-12-20T13:40:06.6950517Z [36;1mprintf 'Schema HTTP status: %s\n' "${http_status}"[0m
+2026-12-20T13:40:06.6950712Z [36;1mtest "${http_status}" = "200"[0m
+2026-12-20T13:40:06.6950875Z [36;1mtest -s "${schema_path}"[0m
+2026-12-20T13:40:06.6951045Z [36;1mschema_size="$(wc -c < "${schema_path}")"[0m
+2026-12-20T13:40:06.6951501Z [36;1mschema_blob="$(python -c 'import hashlib,pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); h=hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest(); print(h)' "${schema_path}")"[0m
+2026-12-20T13:40:06.6952089Z [36;1mprintf 'Schema size: %s bytes; calculated Git blob: %s\n' "${schema_size}" "${schema_blob}" | tee "${RUNNER_TEMP}/ci-evidence/schema-identity.txt"[0m
+2026-12-20T13:40:06.6952481Z [36;1mtest "${schema_blob}" = "b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba"[0m
+2026-12-20T13:40:06.6952766Z [36;1msha256sum "${schema_path}" | tee "${RUNNER_TEMP}/ci-evidence/schema.sha256"[0m
+2026-12-20T13:40:06.6953044Z [36;1mecho "XFOR_CYCLONEDX_SCHEMA=${schema_path}" >> "${GITHUB_ENV}"[0m
+2026-12-20T13:40:06.6982720Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:06.6982912Z env:
+2026-12-20T13:40:06.6983074Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6983319Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:06.6983566Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6983790Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6984009Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.6984230Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:06.6984451Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:06.6984663Z ##[endgroup]
+2026-12-20T13:40:06.8602828Z Schema HTTP status: 200
+2026-12-20T13:40:06.8887689Z Schema size: 262666 bytes; calculated Git blob: b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba
+2026-12-20T13:40:06.8913068Z 18f57f7482593bad9f21b4feed09084640cbeff419d62ad5090c5ceccca5b37d  /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:06.8946418Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:06.8946626Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:06.8946775Z [36;1mcd "${XFOR_SOURCE_DIR}"[0m
+2026-12-20T13:40:06.8947007Z [36;1mCOVERAGE_FILE="${RUNNER_TEMP}/ci-evidence/.coverage" python -m pytest \[0m
+2026-12-20T13:40:06.8947249Z [36;1m  tests/test_x509_inventory.py \[0m
+2026-12-20T13:40:06.8947424Z [36;1m  tests/test_tls_observation.py \[0m
+2026-12-20T13:40:06.8947589Z [36;1m  tests/test_cbom_export.py \[0m
+2026-12-20T13:40:06.8947755Z [36;1m  tests/test_pqc_openssl.py \[0m
+2026-12-20T13:40:06.8947919Z [36;1m  tests/test_integrity.py \[0m
+2026-12-20T13:40:06.8948081Z [36;1m  --cov=xfor_core \[0m
+2026-12-20T13:40:06.8948243Z [36;1m  --cov-report=term-missing \[0m
+2026-12-20T13:40:06.8948454Z [36;1m  --cov-report=json:"${RUNNER_TEMP}/ci-evidence/coverage.json" \[0m
+2026-12-20T13:40:06.8948709Z [36;1m  --cov-fail-under=80 -q -rs -p no:cacheprovider \[0m
+2026-12-20T13:40:06.8948955Z [36;1m  | tee "${RUNNER_TEMP}/ci-evidence/pytest-focused.log"[0m
+2026-12-20T13:40:06.8982293Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:06.8982485Z env:
+2026-12-20T13:40:06.8982647Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.8982894Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:06.8983133Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.8983350Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.8983567Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:06.8983790Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:06.8984020Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:06.8984248Z   XFOR_CYCLONEDX_SCHEMA: /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:06.8984447Z ##[endgroup]
+2026-12-20T13:40:08.1114625Z ..........................................................               [100%]
+2026-12-20T13:40:08.1115082Z ================================ tests coverage ================================
+2026-12-20T13:40:08.1115475Z _______________ coverage: platform linux, python 3.13.18-final-0 _______________
+2026-12-20T13:40:08.1115745Z 
+2026-12-20T13:40:08.1116062Z Name                           Stmts   Miss  Cover   Missing
+2026-12-20T13:40:08.1116358Z ------------------------------------------------------------
+2026-12-20T13:40:08.1116688Z xfor_core/__init__.py              7      0   100%
+2026-12-20T13:40:08.1117032Z xfor_core/cbom.py                105      9    91%   35, 57, 60, 171, 175-178, 194
+2026-12-20T13:40:08.1117562Z xfor_core/integrity.py           149     27    82%   41, 54, 69, 74, 76, 82, 85, 95-96, 98, 114, 135-138, 145, 170, 172, 184, 189, 192, 197-200, 247, 256
+2026-12-20T13:40:08.1118236Z xfor_core/pqc_openssl.py         211     29    86%   49, 94, 102, 128-131, 133, 154, 157, 195, 197, 240, 242, 245, 253, 256, 271-274, 316, 330, 334, 346, 360-363
+2026-12-20T13:40:08.1118848Z xfor_core/tls_observation.py      86     18    79%   40-42, 69, 76, 78, 86, 88, 97, 103-104, 106-108, 110, 112, 114, 142
+2026-12-20T13:40:08.1119432Z xfor_core/x509_inventory.py      210     26    88%   103, 133, 135, 138-144, 168-171, 199-200, 279-280, 284, 287, 290, 333, 340, 399, 401, 404
+2026-12-20T13:40:08.1120100Z ------------------------------------------------------------
+2026-12-20T13:40:08.1120391Z TOTAL                            768    109    86%
+2026-12-20T13:40:08.1120751Z Coverage JSON written to file /home/runner/work/_temp/ci-evidence/coverage.json
+2026-12-20T13:40:08.1121161Z Required test coverage of 80% reached. Total coverage: 85.81%
+2026-12-20T13:40:08.1121784Z 58 passed in 0.75s
+2026-12-20T13:40:08.1620282Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:08.1620509Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:08.1620652Z [36;1mcd "${XFOR_SOURCE_DIR}"[0m
+2026-12-20T13:40:08.1620975Z [36;1mPYTHONPATH="${XFOR_SOURCE_DIR}" python ci/create_cbom_smoke.py "${XFOR_CYCLONEDX_SCHEMA}" "${RUNNER_TEMP}/ci-evidence/certificate.cbom.json"[0m
+2026-12-20T13:40:08.1650865Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:08.1651059Z env:
+2026-12-20T13:40:08.1651216Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.1651455Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:08.1651685Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.1651892Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.1652101Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.1652341Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:08.1652559Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:08.1652773Z   XFOR_CYCLONEDX_SCHEMA: /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:08.1652965Z ##[endgroup]
+2026-12-20T13:40:08.3186280Z CycloneDX 1.6 schema validation passed: /home/runner/work/_temp/ci-evidence/certificate.cbom.json
+2026-12-20T13:40:08.3374183Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:08.3374414Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:08.3374569Z [36;1mcli="${RUNNER_TEMP}/cyclonedx-cli"[0m
+2026-12-20T13:40:08.3374773Z [36;1mcurl --fail --location --retry 3 --silent --show-error \[0m
+2026-12-20T13:40:08.3375099Z [36;1m  "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64" \[0m
+2026-12-20T13:40:08.3375361Z [36;1m  --output "${cli}"[0m
+2026-12-20T13:40:08.3375622Z [36;1mecho "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  ${cli}" | sha256sum -c -[0m
+2026-12-20T13:40:08.3375903Z [36;1mchmod +x "${cli}"[0m
+2026-12-20T13:40:08.3376112Z [36;1m"${cli}" --version | tee "${RUNNER_TEMP}/ci-evidence/cyclonedx-cli-version.txt"[0m
+2026-12-20T13:40:08.3405819Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:08.3406007Z env:
+2026-12-20T13:40:08.3406159Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.3406439Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:08.3406674Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.3406883Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.3407094Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.3407310Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:08.3407524Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:08.3407750Z   XFOR_CYCLONEDX_SCHEMA: /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:08.3407947Z ##[endgroup]
+2026-12-20T13:40:08.8810397Z /home/runner/work/_temp/cyclonedx-cli: OK
+2026-12-20T13:40:08.9446691Z 0.33.1+b3cfa4b0edc356dad07e0b6e7ab6da0a94af0246
+2026-12-20T13:40:08.9498679Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:08.9498897Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:08.9499046Z [36;1mcd "${XFOR_SOURCE_DIR}"[0m
+2026-12-20T13:40:08.9499211Z [36;1mcli="${RUNNER_TEMP}/cyclonedx-cli"[0m
+2026-12-20T13:40:08.9499419Z [36;1minput="${RUNNER_TEMP}/ci-evidence/certificate.cbom.json"[0m
+2026-12-20T13:40:08.9499928Z [36;1m"${cli}" validate --input-file "${input}" --input-format json --input-version v1_6 --fail-on-errors[0m
+2026-12-20T13:40:08.9500406Z [36;1m"${cli}" convert --input-file "${input}" --input-format json --output-format xml --output-file "${RUNNER_TEMP}/ci-evidence/certificate.cbom.xml" --output-version v1_6[0m
+2026-12-20T13:40:08.9501084Z [36;1m"${cli}" convert --input-file "${RUNNER_TEMP}/ci-evidence/certificate.cbom.xml" --input-format xml --output-format json --output-file "${RUNNER_TEMP}/ci-evidence/certificate.cbom.roundtrip.json" --output-version v1_6[0m
+2026-12-20T13:40:08.9501832Z [36;1mpython ci/check_cbom_roundtrip.py "${input}" "${RUNNER_TEMP}/ci-evidence/certificate.cbom.roundtrip.json"[0m
+2026-12-20T13:40:08.9532272Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:08.9532460Z env:
+2026-12-20T13:40:08.9532616Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.9532852Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:08.9533092Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.9533306Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.9533518Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:08.9533733Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:08.9533942Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:08.9534166Z   XFOR_CYCLONEDX_SCHEMA: /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:08.9534361Z ##[endgroup]
+2026-12-20T13:40:09.0192732Z Validating JSON BOM...
+2026-12-20T13:40:09.1570984Z BOM validated successfully.
+2026-12-20T13:40:10.0193975Z CycloneDX CLI JSON → XML → JSON round-trip preserved certificate assets
+2026-12-20T13:40:10.0244056Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:10.0244266Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:10.0244412Z [36;1mcd "${XFOR_SOURCE_DIR}"[0m
+2026-12-20T13:40:10.0244712Z [36;1mfind . -type f ! -path '*/__pycache__/*' -print0 | sort -z | xargs -0 sha256sum > "${RUNNER_TEMP}/ci-evidence/SOURCE_SHA256SUMS.txt"[0m
+2026-12-20T13:40:10.0245011Z [36;1m([0m
+2026-12-20T13:40:10.0245138Z [36;1m  cd "${RUNNER_TEMP}/ci-evidence"[0m
+2026-12-20T13:40:10.0245345Z [36;1m  sha256sum SOURCE_SHA256SUMS.txt > SOURCE_SHA256SUMS.sha256[0m
+2026-12-20T13:40:10.0245556Z [36;1m  sha256sum -c SOURCE_SHA256SUMS.sha256[0m
+2026-12-20T13:40:10.0245728Z [36;1m)[0m
+2026-12-20T13:40:10.0275092Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:10.0275272Z env:
+2026-12-20T13:40:10.0275426Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0275663Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:10.0275922Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0276137Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0276344Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0276553Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:10.0276763Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:10.0276978Z   XFOR_CYCLONEDX_SCHEMA: /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:10.0277170Z ##[endgroup]
+2026-12-20T13:40:10.0409844Z SOURCE_SHA256SUMS.txt: OK
+2026-12-20T13:40:10.0437758Z ##[group]Run set -euo pipefail
+2026-12-20T13:40:10.0438005Z [36;1mset -euo pipefail[0m
+2026-12-20T13:40:10.0438161Z [36;1mevidence="${RUNNER_TEMP}/ci-evidence"[0m
+2026-12-20T13:40:10.0438334Z [36;1mtsa="${evidence}/digicert-tsa"[0m
+2026-12-20T13:40:10.0438491Z [36;1mmkdir -p "${tsa}"[0m
+2026-12-20T13:40:10.0438739Z [36;1mopenssl ts -query -data "${evidence}/SOURCE_SHA256SUMS.txt" -sha256 -cert -out "${tsa}/request.tsq"[0m
+2026-12-20T13:40:10.0439048Z [36;1mcurl --fail --retry 2 --connect-timeout 15 --max-time 60 \[0m
+2026-12-20T13:40:10.0439281Z [36;1m  -H 'Content-Type: application/timestamp-query' \[0m
+2026-12-20T13:40:10.0439480Z [36;1m  --data-binary @"${tsa}/request.tsq" \[0m
+2026-12-20T13:40:10.0439909Z [36;1m  http://timestamp.digicert.com \[0m
+2026-12-20T13:40:10.0440129Z [36;1m  --output "${tsa}/response.tsr"[0m
+2026-12-20T13:40:10.0440282Z [36;1m[0m
+2026-12-20T13:40:10.0440508Z [36;1mbase='https://knowledge.digicert.com/content/dam/kb/attachments/time-stamp'[0m
+2026-12-20T13:40:10.0440780Z [36;1mcurl --fail --location --retry 3 --silent --show-error \[0m
+2026-12-20T13:40:10.0441155Z [36;1m  "${base}/DigiCertTrustedG4TimeStampingRSA4096SHA2562025CA1.pem" \[0m
+2026-12-20T13:40:10.0441403Z [36;1m  --output "${tsa}/DigiCert-TSA-intermediate.pem"[0m
+2026-12-20T13:40:10.0441620Z [36;1mcurl --fail --location --retry 3 --silent --show-error \[0m
+2026-12-20T13:40:10.0441826Z [36;1m  "${base}/DigiCertTrustedRootG4.cer" \[0m
+2026-12-20T13:40:10.0442030Z [36;1m  --output "${tsa}/DigiCert-Trusted-Root-G4-cross.cer"[0m
+2026-12-20T13:40:10.0442257Z [36;1mcurl --fail --location --retry 3 --silent --show-error \[0m
+2026-12-20T13:40:10.0442507Z [36;1m  "https://cacerts.digicert.com/DigiCertAssuredIDRootCA.crt.pem" \[0m
+2026-12-20T13:40:10.0442753Z [36;1m  --output "${tsa}/DigiCert-Assured-ID-Root-CA.pem"[0m
+2026-12-20T13:40:10.0442926Z [36;1m[0m
+2026-12-20T13:40:10.0443209Z [36;1mintermediate_fp="$(openssl x509 -in "${tsa}/DigiCert-TSA-intermediate.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"[0m
+2026-12-20T13:40:10.0443631Z [36;1mtest "${intermediate_fp}" = 'CA0B1554ECD901EA19DCAD8749E9F2648C8D6DFCEA1ADD9D2C2109415BB82CCD'[0m
+2026-12-20T13:40:10.0444067Z [36;1mopenssl x509 -inform DER -in "${tsa}/DigiCert-Trusted-Root-G4-cross.cer" -out "${tsa}/DigiCert-Trusted-Root-G4-cross.pem" 2>/dev/null || \[0m
+2026-12-20T13:40:10.0444540Z [36;1m  openssl x509 -inform PEM -in "${tsa}/DigiCert-Trusted-Root-G4-cross.cer" -out "${tsa}/DigiCert-Trusted-Root-G4-cross.pem"[0m
+2026-12-20T13:40:10.0444988Z [36;1mcross_fp="$(openssl x509 -in "${tsa}/DigiCert-Trusted-Root-G4-cross.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"[0m
+2026-12-20T13:40:10.0445377Z [36;1mtest "${cross_fp}" = '33846B545A49C9BE4903C60E01713C1BD4E4EF31EA65CD95D69E62794F30B941'[0m
+2026-12-20T13:40:10.0445760Z [36;1manchor_fp="$(openssl x509 -in "${tsa}/DigiCert-Assured-ID-Root-CA.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"[0m
+2026-12-20T13:40:10.0446146Z [36;1mtest "${anchor_fp}" = '3E9099B5015E8F486C00BCEA9D111EE721FABA355A89BCF1DF69561E3DC6325C'[0m
+2026-12-20T13:40:10.0446586Z [36;1mcat "${tsa}/DigiCert-TSA-intermediate.pem" "${tsa}/DigiCert-Trusted-Root-G4-cross.pem" > "${tsa}/DigiCert-TSA-untrusted-chain.pem"[0m
+2026-12-20T13:40:10.0447219Z [36;1mprintf 'DigiCert TSA intermediate SHA-256: %s\\nDigiCert Trusted Root G4 cross-certificate SHA-256: %s\\nDigiCert Assured ID Root CA anchor SHA-256: %s\\n' "${intermediate_fp}" "${cross_fp}" "${anchor_fp}" | tee "${tsa}/trust-chain-pins.txt"[0m
+2026-12-20T13:40:10.0447675Z [36;1m[0m
+2026-12-20T13:40:10.0447799Z [36;1mopenssl ts -verify \[0m
+2026-12-20T13:40:10.0447964Z [36;1m  -data "${evidence}/SOURCE_SHA256SUMS.txt" \[0m
+2026-12-20T13:40:10.0448144Z [36;1m  -in "${tsa}/response.tsr" \[0m
+2026-12-20T13:40:10.0448332Z [36;1m  -CAfile "${tsa}/DigiCert-Assured-ID-Root-CA.pem" \[0m
+2026-12-20T13:40:10.0448562Z [36;1m  -untrusted "${tsa}/DigiCert-TSA-untrusted-chain.pem" \[0m
+2026-12-20T13:40:10.0448872Z [36;1m  | tee "${tsa}/verification.log"[0m
+2026-12-20T13:40:10.0449106Z [36;1mopenssl ts -reply -in "${tsa}/response.tsr" -text > "${tsa}/response-details.txt"[0m
+2026-12-20T13:40:10.0449473Z [36;1mgrep -E 'Time stamp:|Policy OID:|Hash Algorithm:|Serial number:' "${tsa}/response-details.txt" | tee "${tsa}/summary.txt"[0m
+2026-12-20T13:40:10.0450053Z [36;1m(cd "${tsa}" && find . -type f ! -name 'EVIDENCE_SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > EVIDENCE_SHA256SUMS.txt)[0m
+2026-12-20T13:40:10.0477484Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-20T13:40:10.0477699Z env:
+2026-12-20T13:40:10.0477850Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0478084Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:10.0478318Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0478524Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0478737Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.0479132Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:10.0479341Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:10.0479720Z   XFOR_CYCLONEDX_SCHEMA: /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:10.0479914Z ##[endgroup]
+2026-12-20T13:40:10.0565535Z Using configuration from /usr/lib/ssl/openssl.cnf
+2026-12-20T13:40:10.0569502Z 4087E8DA007F0000:error:80000002:system library:process_include:No such file or directory:../crypto/conf/conf_def.c:812:calling stat(/var/lib/crypto-config/profiles/current/openssl.conf.d)
+2026-12-20T13:40:10.0570665Z 4087E8DA007F0000:error:80000002:system library:process_include:No such file or directory:../crypto/conf/conf_def.c:812:calling stat(/etc/ssl/openssl.conf.d)
+2026-12-20T13:40:10.0614572Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+2026-12-20T13:40:10.0614998Z                                  Dload  Upload  Total   Spent   Left   Speed
+2026-12-20T13:40:10.0615327Z 
+2026-12-20T13:40:10.1690717Z   0      0   0      0   0      0      0      0                              0
+2026-12-20T13:40:10.1691122Z 100   6077 100   6007 100     70  55797    650                              0
+2026-12-20T13:40:10.1691546Z 100   6077 100   6007 100     70  55769    649                              0
+2026-12-20T13:40:10.1691872Z 100   6077 100   6007 100     70  55749    649                              0
+2026-12-20T13:40:10.7565826Z Using configuration from /usr/lib/ssl/openssl.cnf
+2026-12-20T13:40:10.7581621Z DigiCert TSA intermediate SHA-256: CA0B1554ECD901EA19DCAD8749E9F2648C8D6DFCEA1ADD9D2C2109415BB82CCD\nDigiCert Trusted Root G4 cross-certificate SHA-256: 33846B545A49C9BE4903C60E01713C1BD4E4EF31EA65CD95D69E62794F30B941\nDigiCert Assured ID Root CA anchor SHA-256: 3E9099B5015E8F486C00BCEA9D111EE721FABA355A89BCF1DF69561E3DC6325C\nVerification: OK
+2026-12-20T13:40:10.7608000Z Using configuration from /usr/lib/ssl/openssl.cnf
+2026-12-20T13:40:10.7614507Z 401706EBCC7F0000:error:80000002:system library:process_include:No such file or directory:../crypto/conf/conf_def.c:812:calling stat(/var/lib/crypto-config/profiles/current/openssl.conf.d)
+2026-12-20T13:40:10.7615109Z 401706EBCC7F0000:error:80000002:system library:process_include:No such file or directory:../crypto/conf/conf_def.c:812:calling stat(/etc/ssl/openssl.conf.d)
+2026-12-20T13:40:10.7638519Z Policy OID: 2.16.840.1.114412.7.1
+2026-12-20T13:40:10.7639031Z Hash Algorithm: sha256
+2026-12-20T13:40:10.7639263Z Serial number: 0x579068CE3CC1F661A6CB624ED15F1A86
+2026-12-20T13:40:10.7639655Z Time stamp: Dec 20 13:40:10 2026 GMT
+2026-12-20T13:40:10.7754077Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-20T13:40:10.7754311Z with:
+2026-12-20T13:40:10.7754547Z   name: xfor-phase2-ci-and-tsa-e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b
+2026-12-20T13:40:10.7754841Z   path: /home/runner/work/_temp/ci-evidence/
+2026-12-20T13:40:10.7755004Z   if-no-files-found: warn
+2026-12-20T13:40:10.7755153Z   retention-days: 180
+2026-12-20T13:40:10.7755279Z   compression-level: 6
+2026-12-20T13:40:10.7755401Z   overwrite: false
+2026-12-20T13:40:10.7755528Z   include-hidden-files: false
+2026-12-20T13:40:10.7755668Z   archive: true
+2026-12-20T13:40:10.7755782Z env:
+2026-12-20T13:40:10.7755928Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.7756160Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-20T13:40:10.7756393Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.7756634Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.7756846Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-20T13:40:10.7757235Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-20T13:40:10.7757510Z   XFOR_SOURCE_DIR: /home/runner/work/_temp/xfor-source
+2026-12-20T13:40:10.7757792Z   XFOR_CYCLONEDX_SCHEMA: /home/runner/work/_temp/bom-1.6.schema.json
+2026-12-20T13:40:10.7758227Z ##[endgroup]
+2026-12-20T13:40:10.8820956Z With the provided path, there will be 23 files uploaded
+2026-12-20T13:40:10.8825625Z Artifact name is valid!
+2026-12-20T13:40:10.8826291Z Root directory input is valid!
+2026-12-20T13:40:10.8858698Z ##[warning]Retention days cannot be greater than the maximum allowed retention set within the repository. Using 90 instead.
+2026-12-20T13:40:11.2675497Z Uploading artifact: xfor-phase2-ci-and-tsa-e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b.zip
+2026-12-20T13:40:11.2698440Z Beginning upload of artifact content to blob storage
+2026-12-20T13:40:11.6751429Z Uploaded bytes 26160
+2026-12-20T13:40:11.7516367Z Finished uploading artifact content to blob storage!
+2026-12-20T13:40:11.7517769Z SHA256 digest of uploaded artifact is 5593db90a6ba3ad200ab3ce6065b208e454b4ecad12bf973f4be573d260fe5e4
+2026-12-20T13:40:11.7518254Z Finalizing artifact upload
+2026-12-20T13:40:12.2601258Z Artifact xfor-phase2-ci-and-tsa-e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b successfully finalized. Artifact ID 17368516568
+2026-12-20T13:40:12.2602390Z Artifact xfor-phase2-ci-and-tsa-e6b97e9aa3b7927b89b42d61d17cb38112aecff77624e0cf657a9b24e2f45d9b has been successfully uploaded! Final size is 26160 bytes. Artifact ID is 17368516568
+2026-12-20T13:40:12.2604325Z Artifact download URL: https://github.com/dscabrera2026/X-FOR-Critical-Infrastructure/actions/runs/50632459672/artifacts/17368516568
+2026-12-20T13:40:12.2765783Z Post job cleanup.
+2026-12-20T13:40:12.3621188Z Post job cleanup.
+2026-12-20T13:40:12.4173437Z [command]/usr/bin/git version
+2026-12-20T13:40:12.4206809Z git version 2.56.1
+2026-12-20T13:40:12.4227558Z Temporarily overriding HOME='/home/runner/work/_temp/2f4966ad-0c27-4ca0-ace2-44db02a6a51e' before making global git config changes
+2026-12-20T13:40:12.4228262Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T13:40:12.4230415Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure
+2026-12-20T13:40:12.4280826Z Removing SSH command configuration
+2026-12-20T13:40:12.4284959Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T13:40:12.4315388Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T13:40:12.4560742Z Removing HTTP extra header
+2026-12-20T13:40:12.4565669Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T13:40:12.4596243Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T13:40:12.4846155Z Removing includeIf entries pointing to credentials config files
+2026-12-20T13:40:12.4862305Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T13:40:12.4886057Z includeif.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git.path
+2026-12-20T13:40:12.4886814Z includeif.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git/worktrees/*.path
+2026-12-20T13:40:12.4891178Z includeif.gitdir:/github/workspace/.git.path
+2026-12-20T13:40:12.4891844Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T13:40:12.4898878Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git.path
+2026-12-20T13:40:12.4912643Z /home/runner/work/_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:12.4920584Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-68fb1bda\-559e\-45a6\-9b7f\-f4526875ec71\.config
+2026-12-20T13:40:12.4951179Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git/worktrees/*.path
+2026-12-20T13:40:12.4973320Z /home/runner/work/_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:12.4979501Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/X-FOR-Critical-Infrastructure/X-FOR-Critical-Infrastructure/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-68fb1bda\-559e\-45a6\-9b7f\-f4526875ec71\.config
+2026-12-20T13:40:12.5009140Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-20T13:40:12.5030181Z /github/runner_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:12.5033821Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-68fb1bda\-559e\-45a6\-9b7f\-f4526875ec71\.config
+2026-12-20T13:40:12.5060415Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-20T13:40:12.5080462Z /github/runner_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config
+2026-12-20T13:40:12.5085825Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-68fb1bda\-559e\-45a6\-9b7f\-f4526875ec71\.config
+2026-12-20T13:40:12.5113251Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T13:40:12.5328642Z Removing credentials config '/home/runner/work/_temp/git-credentials-68fb1bda-559e-45a6-9b7f-f4526875ec71.config'
+2026-12-20T13:40:12.5448699Z Cleaning up orphan processes
