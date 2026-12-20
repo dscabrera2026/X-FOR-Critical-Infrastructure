@@ -1,0 +1,40 @@
+name: X-FOR CT pilot source interface inspection
+
+on:
+  push:
+    branches:
+      - ci/ct-pilot-inspection-2026-12-20
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-source:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout immutable Phase 2 source snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Reconstruct source archive and preserve inspection copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zstd >/dev/null || { sudo apt-get update && sudo apt-get install -y zstd; }
+          cat ci-payload/xfor-core-source.tar.zst.b64.part-* | base64 --decode > "${RUNNER_TEMP}/xfor-core-source.tar.zst"
+          cd "${RUNNER_TEMP}"
+          sha256sum -c "${GITHUB_WORKSPACE}/ci-payload/xfor-core-source.tar.zst.sha256"
+          mkdir -p "${RUNNER_TEMP}/xfor-source"
+          zstd -dc "${RUNNER_TEMP}/xfor-core-source.tar.zst" | tar -xf - -C "${RUNNER_TEMP}/xfor-source"
+          mkdir -p "${RUNNER_TEMP}/source-inspection"
+          cp -a "${RUNNER_TEMP}/xfor-source/." "${RUNNER_TEMP}/source-inspection/"
+          find "${RUNNER_TEMP}/source-inspection" -type f -printf '%P\n' | sort > "${RUNNER_TEMP}/source-inspection/FILE_TREE.txt"
+          echo "Reconstructed archive SHA-256:"
+          sha256sum "${RUNNER_TEMP}/xfor-core-source.tar.zst"
+          echo "Source file tree:"
+          cat "${RUNNER_TEMP}/source-inspection/FILE_TREE.txt"
+      - name: Upload read-only source inspection copy
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: xfor-source-inspection-ct-pilot
+          path: ${{ runner.temp }}/source-inspection/
+          if-no-files-found: error
+          retention-days: 90
