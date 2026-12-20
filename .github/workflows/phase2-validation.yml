@@ -57,7 +57,7 @@ jobs:
           test "${http_status}" = "200"
           test -s "${schema_path}"
           schema_size="$(wc -c < "${schema_path}")"
-          schema_blob="$(python -c 'import hashlib,pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); h=hashlib.sha1(b"blob "+str(len(b)).encode()+b"\\0"+b).hexdigest(); print(h)' "${schema_path}")"
+          schema_blob="$(python -c 'import hashlib,pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); h=hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest(); print(h)' "${schema_path}")"
           printf 'Schema size: %s bytes; calculated Git blob: %s\n' "${schema_size}" "${schema_blob}" | tee "${RUNNER_TEMP}/ci-evidence/schema-identity.txt"
           test "${schema_blob}" = "b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba"
           sha256sum "${schema_path}" | tee "${RUNNER_TEMP}/ci-evidence/schema.sha256"
