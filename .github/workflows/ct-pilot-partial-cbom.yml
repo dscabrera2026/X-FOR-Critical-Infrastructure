@@ -1,0 +1,147 @@
+name: X-FOR derive and validate archived partial energy CBOM
+
+on:
+  push:
+    branches:
+      - ci/ct-pilot-partial-cbom-2026-12-20
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  derive-partial-energy-cbom:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout evidence derivation branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Prepare evidence directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "\${RUNNER_TEMP}/original-ct-artifact" "\${RUNNER_TEMP}/ct-partial-output/original-partial-run"
+
+      - name: Download preserved partial CT artifact from original run
+        uses: actions/download-artifact@v4
+        with:
+          name: xfor-passive-ct-pilot-evidence-665d26f758b4faf2ead224206c6634df9e650ab66396d8b6e0e762c56f19fafa
+          run-id: 50637722265
+          github-token: \${{ github.token }}
+          repository: \${{ github.repository }}
+          path: \${{ runner.temp }}/original-ct-artifact
+
+      - name: Verify original partial artifact and preserve its raw content
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "\${RUNNER_TEMP}/original-ct-artifact/SHA256SUMS.txt"
+          (
+            cd "\${RUNNER_TEMP}/original-ct-artifact"
+            sha256sum -c SHA256SUMS.txt
+          )
+          cp -a "\${RUNNER_TEMP}/original-ct-artifact/." "\${RUNNER_TEMP}/ct-partial-output/original-partial-run/"
+
+      - name: Reconstruct and verify frozen X-FOR core
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zstd >/dev/null || { sudo apt-get update && sudo apt-get install -y zstd; }
+          cat ci-payload/xfor-core-source.tar.zst.b64.part-* | base64 --decode > "\${RUNNER_TEMP}/xfor-core-source.tar.zst"
+          cd "\${RUNNER_TEMP}"
+          sha256sum -c "\${GITHUB_WORKSPACE}/ci-payload/xfor-core-source.tar.zst.sha256"
+          mkdir -p "\${RUNNER_TEMP}/xfor-source"
+          zstd -dc "\${RUNNER_TEMP}/xfor-core-source.tar.zst" | tar -xf - -C "\${RUNNER_TEMP}/xfor-source"
+          echo "XFOR_SOURCE_DIR=\${RUNNER_TEMP}/xfor-source" >> "\${GITHUB_ENV}"
+          cp "\${RUNNER_TEMP}/xfor-core-source.tar.zst" "\${RUNNER_TEMP}/ct-partial-output/"
+          sha256sum "\${RUNNER_TEMP}/xfor-core-source.tar.zst" | tee "\${RUNNER_TEMP}/ct-partial-output/source-archive.sha256"
+
+      - name: Install pinned X-FOR test dependencies
+        run: python -m pip install --disable-pip-version-check -r "\${XFOR_SOURCE_DIR}/requirements-test.lock"
+
+      - name: Fetch immutable CycloneDX 1.6 schema and verify identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema="\${RUNNER_TEMP}/bom-1.6.schema.json"
+          curl --location --retry 3 --retry-delay 2 --silent --show-error \
+            --output "\${schema}" \
+            "https://raw.githubusercontent.com/CycloneDX/specification/0bd48c88d1b1877c7a3536252e06893850763190/schema/bom-1.6.schema.json"
+          test -s "\${schema}"
+          schema_size="$(wc -c < "\${schema}")"
+          schema_blob="$(python -c 'import hashlib,pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest())' "\${schema}")"
+          test "\${schema_blob}" = "b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba"
+          mkdir -p "\${RUNNER_TEMP}/ct-partial-output/schema"
+          cp "\${schema}" "\${RUNNER_TEMP}/ct-partial-output/schema/bom-1.6.schema.json"
+          printf 'CycloneDX schema revision: 0bd48c88d1b1877c7a3536252e06893850763190\nSchema size: %s\nGit blob: %s\n' "\${schema_size}" "\${schema_blob}" | tee "\${RUNNER_TEMP}/ct-partial-output/schema/SCHEMA_IDENTITY.txt"
+          sha256sum "\${schema}" | tee "\${RUNNER_TEMP}/ct-partial-output/schema/bom-1.6.schema.json.sha256"
+          echo "XFOR_CYCLONEDX_SCHEMA=\${schema}" >> "\${GITHUB_ENV}"
+
+      - name: Derive partial certificate inventory and CBOM with frozen X-FOR core
+        env:
+          PYTHONPATH: \${{ runner.temp }}/xfor-source
+        run: |
+          set -euo pipefail
+          python tools/ct_logs/build_partial_cbom.py \
+            --input-root "\${RUNNER_TEMP}/original-ct-artifact" \
+            --schema "\${XFOR_CYCLONEDX_SCHEMA}" \
+            --output-root "\${RUNNER_TEMP}/ct-partial-output/derived"
+
+      - name: Download and verify independent CycloneDX CLI v0.33.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="\${RUNNER_TEMP}/cyclonedx-cli"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64" \
+            --output "\${cli}"
+          echo "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  \${cli}" | sha256sum -c -
+          chmod +x "\${cli}"
+          "\${cli}" --version | tee "\${RUNNER_TEMP}/ct-partial-output/cyclonedx-cli-version.txt"
+          cp "\${cli}" "\${RUNNER_TEMP}/ct-partial-output/cyclonedx-cli"
+
+      - name: Independently validate and round-trip the partial CBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          bom="\${RUNNER_TEMP}/ct-partial-output/derived/energy/austinenergy.com/certificate.cbom.partial.json"
+          roundtrip="\${RUNNER_TEMP}/ct-partial-output/derived/energy/austinenergy.com/certificate.cbom.partial.roundtrip.json"
+          cli="\${RUNNER_TEMP}/cyclonedx-cli"
+          "\${cli}" validate --input-file "\${bom}" --input-format json --input-version v1_6 --fail-on-errors
+          "\${cli}" convert --input-file "\${bom}" --input-format json --output-format xml \
+            --output-file "\${roundtrip%.json}.xml" --output-version v1_6
+          "\${cli}" convert --input-file "\${roundtrip%.json}.xml" --input-format xml --output-format json \
+            --output-file "\${roundtrip}" --output-version v1_6
+          python "\${XFOR_SOURCE_DIR}/ci/check_cbom_roundtrip.py" "\${bom}" "\${roundtrip}"
+
+      - name: Create final SHA-256 manifest for preserved and derived evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="\${RUNNER_TEMP}/ct-partial-output"
+          mkdir -p "\${evidence}"
+          if [ -f "\${RUNNER_TEMP}/cyclonedx-cli" ]; then
+            sha256sum "\${RUNNER_TEMP}/cyclonedx-cli" > "\${evidence}/cyclonedx-cli.sha256"
+          fi
+          (
+            cd "\${evidence}"
+            find . -type f ! -name 'SHA256SUMS.txt' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+
+      - name: Upload partial CBOM and complete source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xfor-partial-energy-cbom-84cert-665d26f
+          path: \${{ runner.temp }}/ct-partial-output/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 90
