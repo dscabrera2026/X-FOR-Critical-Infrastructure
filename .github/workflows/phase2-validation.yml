@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "${XFOR_SOURCE_DIR}"
-          python ci/create_cbom_smoke.py "${XFOR_CYCLONEDX_SCHEMA}" "${RUNNER_TEMP}/ci-evidence/certificate.cbom.json"
+          PYTHONPATH="${XFOR_SOURCE_DIR}" python ci/create_cbom_smoke.py "${XFOR_CYCLONEDX_SCHEMA}" "${RUNNER_TEMP}/ci-evidence/certificate.cbom.json"
 
       - name: Download and verify independent CycloneDX CLI v0.33.1
         shell: bash
