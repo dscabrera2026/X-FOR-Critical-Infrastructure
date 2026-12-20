@@ -1,0 +1,129 @@
+name: X-FOR bounded passive CT pilot — healthcare
+
+on:
+  push:
+    branches:
+      - ci/ct-pilot-healthcare-optimized-2026-12-20
+
+permissions:
+  contents: read
+
+jobs:
+  healthcare-passive-ct:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 18
+    steps:
+      - name: Checkout optimized healthcare pilot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Reconstruct and verify frozen X-FOR core source
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zstd >/dev/null || { sudo apt-get update && sudo apt-get install -y zstd; }
+          cat ci-payload/xfor-core-source.tar.zst.b64.part-* | base64 --decode > "\${RUNNER_TEMP}/xfor-core-source.tar.zst"
+          cd "\${RUNNER_TEMP}"
+          sha256sum -c "\${GITHUB_WORKSPACE}/ci-payload/xfor-core-source.tar.zst.sha256"
+          mkdir -p "\${RUNNER_TEMP}/xfor-source" "\${RUNNER_TEMP}/ct-healthcare"
+          zstd -dc "\${RUNNER_TEMP}/xfor-core-source.tar.zst" | tar -xf - -C "\${RUNNER_TEMP}/xfor-source"
+          echo "XFOR_SOURCE_DIR=\${RUNNER_TEMP}/xfor-source" >> "\${GITHUB_ENV}"
+          sha256sum "\${RUNNER_TEMP}/xfor-core-source.tar.zst" | tee "\${RUNNER_TEMP}/ct-healthcare/source-archive.sha256"
+
+      - name: Install pinned X-FOR dependencies
+        run: python -m pip install --disable-pip-version-check -r "\${XFOR_SOURCE_DIR}/requirements-test.lock"
+
+      - name: Compile passive collector before making network requests
+        run: python -m py_compile tools/ct_logs/passive_ct_ingest.py
+
+      - name: Fetch immutable CycloneDX 1.6 schema and pin its identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema="\${RUNNER_TEMP}/bom-1.6.schema.json"
+          curl --location --retry 3 --retry-delay 2 --silent --show-error \
+            --output "\${schema}" \
+            "https://raw.githubusercontent.com/CycloneDX/specification/0bd48c88d1b1877c7a3536252e06893850763190/schema/bom-1.6.schema.json"
+          test -s "\${schema}"
+          blob="$(python -c 'import hashlib,pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest())' "\${schema}")"
+          test "\${blob}" = "b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba"
+          sha256sum "\${schema}" | tee "\${RUNNER_TEMP}/ct-healthcare/cyclonedx-schema.sha256"
+          echo "XFOR_CYCLONEDX_SCHEMA=\${schema}" >> "\${GITHUB_ENV}"
+
+      - name: Execute bounded passive CT collection — Community Hospital
+        env:
+          PYTHONPATH: \${{ runner.temp }}/xfor-source
+        run: |
+          set -euo pipefail
+          python tools/ct_logs/passive_ct_ingest.py \
+            --sector healthcare \
+            --domain yourcommunityhospital.com \
+            --output "\${RUNNER_TEMP}/ct-healthcare" \
+            --schema "\${XFOR_CYCLONEDX_SCHEMA}"
+
+      - name: Download and verify independent CycloneDX CLI v0.33.1
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="\${RUNNER_TEMP}/cyclonedx-cli"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64" \
+            --output "\${cli}"
+          echo "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  \${cli}" | sha256sum -c -
+          chmod +x "\${cli}"
+          "\${cli}" --version | tee "\${RUNNER_TEMP}/ct-healthcare/cyclonedx-cli-version.txt"
+          sha256sum "\${cli}" | tee "\${RUNNER_TEMP}/ct-healthcare/cyclonedx-cli.sha256"
+
+      - name: Independently validate generated healthcare CBOMs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          found=0
+          while IFS= read -r -d '' bom; do
+            found=$((found + 1))
+            "\${RUNNER_TEMP}/cyclonedx-cli" validate \
+              --input-file "\${bom}" --input-format json --input-version v1_6 --fail-on-errors
+            xml="\${bom%.json}.xml"
+            roundtrip="\${bom%.json}.roundtrip.json"
+            "\${RUNNER_TEMP}/cyclonedx-cli" convert \
+              --input-file "\${bom}" --input-format json --output-format xml \
+              --output-file "\${xml}" --output-version v1_6
+            "\${RUNNER_TEMP}/cyclonedx-cli" convert \
+              --input-file "\${xml}" --input-format xml --output-format json \
+              --output-file "\${roundtrip}" --output-version v1_6
+            python "\${XFOR_SOURCE_DIR}/ci/check_cbom_roundtrip.py" "\${bom}" "\${roundtrip}"
+          done < <(find "\${RUNNER_TEMP}/ct-healthcare" -type f -name 'certificate.cbom.json' -print0)
+          if [ "\${found}" -eq 0 ]; then
+            echo "No certificate bytes passed parsing; no CBOM was fabricated."
+          fi
+          echo "Validated healthcare CBOM count: \${found}"
+
+      - name: Create SHA-256 manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="\${RUNNER_TEMP}/ct-healthcare"
+          mkdir -p "\${evidence}"
+          (
+            cd "\${evidence}"
+            find . -type f ! -name 'SHA256SUMS.txt' -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+
+      - name: Upload healthcare pilot evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xfor-healthcare-ct-pilot-optimized-\${{ github.sha }}
+          path: \${{ runner.temp }}/ct-healthcare/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 90
