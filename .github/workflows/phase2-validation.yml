@@ -50,12 +50,16 @@ jobs:
         run: |
           set -euo pipefail
           schema_path="${RUNNER_TEMP}/bom-1.6.schema.json"
-          curl --fail --location --retry 3 --retry-delay 2 --silent --show-error \
-            "https://raw.githubusercontent.com/CycloneDX/specification/0bd48c88d1b1877c7a3536252e06893850763190/schema/bom-1.6.schema.json" \
-            --output "${schema_path}"
+          http_status="$(curl --location --retry 3 --retry-delay 2 --silent --show-error \
+            --output "${schema_path}" --write-out '%{http_code}' \
+            "https://raw.githubusercontent.com/CycloneDX/specification/0bd48c88d1b1877c7a3536252e06893850763190/schema/bom-1.6.schema.json")"
+          printf 'Schema HTTP status: %s\n' "${http_status}"
+          test "${http_status}" = "200"
+          test -s "${schema_path}"
+          schema_size="$(wc -c < "${schema_path}")"
           schema_blob="$(git hash-object "${schema_path}")"
+          printf 'Schema size: %s bytes; calculated Git blob: %s\n' "${schema_size}" "${schema_blob}" | tee "${RUNNER_TEMP}/ci-evidence/schema-identity.txt"
           test "${schema_blob}" = "b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba"
-          printf 'CycloneDX 1.6 schema Git blob: %s\n' "${schema_blob}" | tee "${RUNNER_TEMP}/ci-evidence/schema-identity.txt"
           sha256sum "${schema_path}" | tee "${RUNNER_TEMP}/ci-evidence/schema.sha256"
           echo "XFOR_CYCLONEDX_SCHEMA=${schema_path}" >> "${GITHUB_ENV}"
 
