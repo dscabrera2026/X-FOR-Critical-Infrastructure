@@ -1,0 +1,165 @@
+name: X-FOR Phase 2 core validation and RFC 3161 evidence
+
+on:
+  push:
+    branches:
+      - ci/phase2-core-cyclonedx16-2026-12-20
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-timestamp:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Reconstruct and verify source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zstd >/dev/null || { sudo apt-get update && sudo apt-get install -y zstd; }
+          cp ci-payload/xfor-core-source.tar.zst "${RUNNER_TEMP}/xfor-core-source.tar.zst"
+          cd "${RUNNER_TEMP}"
+          sha256sum -c "${GITHUB_WORKSPACE}/ci-payload/xfor-core-source.tar.zst.sha256"
+          mkdir -p "${RUNNER_TEMP}/xfor-source"
+          zstd -dc "${RUNNER_TEMP}/xfor-core-source.tar.zst" | tar -xf - -C "${RUNNER_TEMP}/xfor-source"
+          echo "XFOR_SOURCE_DIR=${RUNNER_TEMP}/xfor-source" >> "${GITHUB_ENV}"
+          mkdir -p "${RUNNER_TEMP}/ci-evidence"
+
+      - name: Install pinned test environment
+        run: python -m pip install --disable-pip-version-check -r "${XFOR_SOURCE_DIR}/requirements-test.lock"
+
+      - name: Confirm OpenSSL PQC support
+        shell: bash
+        run: |
+          set -euo pipefail
+          openssl version | tee "${RUNNER_TEMP}/ci-evidence/openssl-version.txt"
+          openssl list -signature-algorithms -provider default | grep -q 'ML-DSA-65'
+          openssl list -kem-algorithms -provider default | grep -q 'ML-KEM-768'
+
+      - name: Fetch and pin official CycloneDX 1.6 schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema_path="${RUNNER_TEMP}/bom-1.6.schema.json"
+          curl --fail --location --retry 3 --retry-delay 2 --silent --show-error \
+            "https://raw.githubusercontent.com/CycloneDX/specification/0bd48c88d1b1877c7a3536252e06893850763190/schema/bom-1.6.schema.json" \
+            --output "${schema_path}"
+          schema_blob="$(git hash-object "${schema_path}")"
+          test "${schema_blob}" = "b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba"
+          printf 'CycloneDX 1.6 schema Git blob: %s\n' "${schema_blob}" | tee "${RUNNER_TEMP}/ci-evidence/schema-identity.txt"
+          sha256sum "${schema_path}" | tee "${RUNNER_TEMP}/ci-evidence/schema.sha256"
+          echo "XFOR_CYCLONEDX_SCHEMA=${schema_path}" >> "${GITHUB_ENV}"
+
+      - name: Run focused active-core test suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${XFOR_SOURCE_DIR}"
+          COVERAGE_FILE="${RUNNER_TEMP}/ci-evidence/.coverage" python -m pytest \
+            tests/test_x509_inventory.py \
+            tests/test_tls_observation.py \
+            tests/test_cbom_export.py \
+            tests/test_pqc_openssl.py \
+            tests/test_integrity.py \
+            --cov=xfor_core \
+            --cov-report=term-missing \
+            --cov-report=json:"${RUNNER_TEMP}/ci-evidence/coverage.json" \
+            --cov-fail-under=80 -q -rs -p no:cacheprovider \
+            | tee "${RUNNER_TEMP}/ci-evidence/pytest-focused.log"
+
+      - name: Generate CycloneDX 1.6 CBOM and validate against official schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${XFOR_SOURCE_DIR}"
+          python ci/create_cbom_smoke.py "${XFOR_CYCLONEDX_SCHEMA}" "${RUNNER_TEMP}/ci-evidence/certificate.cbom.json"
+
+      - name: Download and verify independent CycloneDX CLI v0.33.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="${RUNNER_TEMP}/cyclonedx-cli"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64" \
+            --output "${cli}"
+          echo "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  ${cli}" | sha256sum -c -
+          chmod +x "${cli}"
+          "${cli}" --version | tee "${RUNNER_TEMP}/ci-evidence/cyclonedx-cli-version.txt"
+
+      - name: Validate CBOM and perform independent JSON/XML round-trip
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${XFOR_SOURCE_DIR}"
+          cli="${RUNNER_TEMP}/cyclonedx-cli"
+          input="${RUNNER_TEMP}/ci-evidence/certificate.cbom.json"
+          "${cli}" validate --input-file "${input}" --input-format json --input-version v1_6 --fail-on-errors
+          "${cli}" convert --input-file "${input}" --input-format json --output-format xml --output-file "${RUNNER_TEMP}/ci-evidence/certificate.cbom.xml" --output-version v1_6
+          "${cli}" convert --input-file "${RUNNER_TEMP}/ci-evidence/certificate.cbom.xml" --input-format xml --output-format json --output-file "${RUNNER_TEMP}/ci-evidence/certificate.cbom.roundtrip.json" --output-version v1_6
+          python ci/check_cbom_roundtrip.py "${input}" "${RUNNER_TEMP}/ci-evidence/certificate.cbom.roundtrip.json"
+
+      - name: Create reproducible source manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${XFOR_SOURCE_DIR}"
+          find . -type f ! -path '*/__pycache__/*' -print0 | sort -z | xargs -0 sha256sum > "${RUNNER_TEMP}/ci-evidence/SOURCE_SHA256SUMS.txt"
+          sha256sum "${RUNNER_TEMP}/ci-evidence/SOURCE_SHA256SUMS.txt" | tee "${RUNNER_TEMP}/ci-evidence/SOURCE_SHA256SUMS.sha256"
+
+      - name: Request and verify external DigiCert RFC 3161 timestamp
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="${RUNNER_TEMP}/ci-evidence"
+          tsa="${evidence}/digicert-tsa"
+          mkdir -p "${tsa}"
+          openssl ts -query -data "${evidence}/SOURCE_SHA256SUMS.txt" -sha256 -cert -out "${tsa}/request.tsq"
+          curl --fail --retry 2 --connect-timeout 15 --max-time 60 \
+            -H 'Content-Type: application/timestamp-query' \
+            --data-binary @"${tsa}/request.tsq" \
+            http://timestamp.digicert.com \
+            --output "${tsa}/response.tsr"
+
+          base='https://knowledge.digicert.com/content/dam/kb/attachments/time-stamp'
+          curl --fail --location --retry 3 --silent --show-error \
+            "${base}/DigiCertTrustedG4TimeStampingRSA4096SHA2562025CA1.pem" \
+            --output "${tsa}/DigiCert-TSA-intermediate.pem"
+          curl --fail --location --retry 3 --silent --show-error \
+            "${base}/DigiCertTrustedRootG4.cer" \
+            --output "${tsa}/DigiCert-Trusted-Root-G4.cer"
+
+          intermediate_fp="$(openssl x509 -in "${tsa}/DigiCert-TSA-intermediate.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"
+          test "${intermediate_fp}" = 'CA0B1554ECD901EA19DCAD8749E9F2648C8D6DFCEA1ADD9D2C2109415BB82CCD'
+          openssl x509 -inform DER -in "${tsa}/DigiCert-Trusted-Root-G4.cer" -out "${tsa}/DigiCert-Trusted-Root-G4.pem" 2>/dev/null || \
+            openssl x509 -inform PEM -in "${tsa}/DigiCert-Trusted-Root-G4.cer" -out "${tsa}/DigiCert-Trusted-Root-G4.pem"
+          root_fp="$(openssl x509 -in "${tsa}/DigiCert-Trusted-Root-G4.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"
+          test "${root_fp}" = '33846B545A49C9BE4903C60E01713C1BD4E4EF31EA65CD95D69E62794F30B941'
+          printf 'DigiCert TSA intermediate SHA-256: %s\nDigiCert Trusted Root G4 SHA-256: %s\n' "${intermediate_fp}" "${root_fp}" | tee "${tsa}/trust-chain-pins.txt"
+
+          openssl ts -verify \
+            -data "${evidence}/SOURCE_SHA256SUMS.txt" \
+            -in "${tsa}/response.tsr" \
+            -CAfile "${tsa}/DigiCert-Trusted-Root-G4.pem" \
+            -untrusted "${tsa}/DigiCert-TSA-intermediate.pem" \
+            | tee "${tsa}/verification.log"
+          openssl ts -reply -in "${tsa}/response.tsr" -text > "${tsa}/response-details.txt"
+          grep -E 'Time stamp:|Policy OID:|Hash Algorithm:|Serial number:' "${tsa}/response-details.txt" | tee "${tsa}/summary.txt"
+          (cd "${tsa}" && find . -type f ! -name 'EVIDENCE_SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > EVIDENCE_SHA256SUMS.txt)
+
+      - name: Upload external verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xfor-phase2-ci-and-tsa-${{ github.sha }}
+          path: ${{ runner.temp }}/ci-evidence/
+          if-no-files-found: warn
+          retention-days: 180
