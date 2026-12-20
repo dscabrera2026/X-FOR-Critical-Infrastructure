@@ -4,7 +4,7 @@
 **Purpose:** hosted validation of the narrowly scoped `xfor_core` source snapshot.  
 **Status:** staging branch only; not a stable release and not a sector-validation claim.
 
-The original `main` branch and historical repository materials are unchanged. The source archive at `ci-payload/xfor-core-source.tar.zst` contains the selected core, focused tests, CI smoke scripts, dependency lock, and its own `LICENSE`, `LICENSE_SCOPE.md`, and `NOTICE`. The scoped Apache-2.0 grant applies only to files described by the archive's `LICENSE_SCOPE.md`; it does not relicense legacy, historical, research-lab, database, or other root-repository material.
+The original `main` branch and historical repository materials are unchanged. The source archive at `ci-payload/xfor-core-source.tar.zst.b64.part-*` (six ordered base64 text fragments; reconstructed by the runner) contains the selected core, focused tests, CI smoke scripts, dependency lock, and its own `LICENSE`, `LICENSE_SCOPE.md`, and `NOTICE`. The scoped Apache-2.0 grant applies only to files described by the archive's `LICENSE_SCOPE.md`; it does not relicense legacy, historical, research-lab, database, or other root-repository material.
 
 The archive SHA-256 is verified by the adjacent sidecar. The sidecar contains a relative filename and is checked from the runner's temporary working directory.
 

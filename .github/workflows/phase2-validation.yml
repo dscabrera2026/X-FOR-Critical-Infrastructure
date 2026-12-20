@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           command -v zstd >/dev/null || { sudo apt-get update && sudo apt-get install -y zstd; }
-          cp ci-payload/xfor-core-source.tar.zst "${RUNNER_TEMP}/xfor-core-source.tar.zst"
+          cat ci-payload/xfor-core-source.tar.zst.b64.part-* | base64 --decode > "${RUNNER_TEMP}/xfor-core-source.tar.zst"
           cd "${RUNNER_TEMP}"
           sha256sum -c "${GITHUB_WORKSPACE}/ci-payload/xfor-core-source.tar.zst.sha256"
           mkdir -p "${RUNNER_TEMP}/xfor-source"
