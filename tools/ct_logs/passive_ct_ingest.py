@@ -34,8 +34,9 @@ ALLOWED_PILOTS = {
     ("energy", "austinenergy.com"),
     ("healthcare", "yourcommunityhospital.com"),
 }
-MAX_CERTIFICATES = 250
-MAX_CERTSPOTTER_PAGES = 6
+MAX_CERTIFICATES = 25
+MAX_CERTSPOTTER_PAGES = 3
+EARLY_FALLBACK_AFTER_CONSECUTIVE_FAILURES = 4
 REQUEST_TIMEOUT_SECONDS = 30
 RETRY_COUNT = 2
 REQUEST_DELAY_SECONDS = 1.2
@@ -191,10 +192,9 @@ def parse_and_store_certificate(
 def collect_crtsh(domain: str, domain_dir: Path, collected_at_utc: str, errors: list[dict[str, str]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     raw_dir = domain_dir / "raw" / "crt-sh"
     raw_dir.mkdir(parents=True, exist_ok=True)
-    query_sets = [
-        ("exact", domain),
-        ("wildcard", f"%.{domain}"),
-    ]
+    # A single root-domain query is used; the prior exact and wildcard
+    # queries returned byte-identical 574-row payloads in the pilot.
+    query_sets = [("exact", domain)]
     rows_by_id: dict[str, dict[str, Any]] = {}
     query_results: list[dict[str, Any]] = []
     query_failed = False
@@ -249,10 +249,14 @@ def collect_crtsh(domain: str, domain_dir: Path, collected_at_utc: str, errors: 
 
     certificates: list[dict[str, Any]] = []
     download_failures = 0
+    consecutive_download_failures = 0
+    stopped_early_after_consecutive_failures = False
+    download_attempts = 0
     selected = list(rows_by_id.values())[:MAX_CERTIFICATES]
     truncated = len(rows_by_id) > len(selected)
 
     for number, row in enumerate(selected, start=1):
+        download_attempts += 1
         cert_id = str(row["id"])
         url = f"https://crt.sh/?d={urllib.parse.quote(cert_id, safe='')}"
         names = normalize_names(row.get("name_value") or row.get("common_name"))
@@ -289,25 +293,47 @@ def collect_crtsh(domain: str, domain_dir: Path, collected_at_utc: str, errors: 
                 collected_at_utc=collected_at_utc,
             )
             certificates.extend(result["records"])
+            consecutive_download_failures = 0
         except Exception as exc:
             download_failures += 1
+            consecutive_download_failures += 1
             record_http_error(errors, "crt.sh-certificate", url, exc)
             error_path = raw_dir / "certificate-errors" / f"crtsh-id-{safe_component(cert_id)}.json"
             write_json(error_path, {"url": url, "observed_at_utc": utc_now(), "error": str(exc)[:1000]})
+            if consecutive_download_failures >= EARLY_FALLBACK_AFTER_CONSECUTIVE_FAILURES:
+                stopped_early_after_consecutive_failures = True
+                print(json.dumps({
+                    "provider": "crt.sh",
+                    "event": "early_fallback_triggered",
+                    "consecutive_failures": consecutive_download_failures,
+                    "downloads_attempted": download_attempts,
+                }), flush=True)
+                break
+        if download_attempts % 5 == 0:
+            print(json.dumps({
+                "provider": "crt.sh",
+                "event": "download_progress",
+                "downloads_attempted": download_attempts,
+                "download_failures": download_failures,
+                "parseable_certificates": len(certificates),
+            }), flush=True)
 
     summary = {
         "provider": "crt.sh",
         "query_results": query_results,
         "matched_index_records": len(rows_by_id),
-        "certificate_download_attempts": len(selected),
+        "certificate_download_attempts": download_attempts,
         "download_failures": download_failures,
         "sample_truncated_at_max_certificates": truncated,
+        "stopped_early_after_consecutive_failures": stopped_early_after_consecutive_failures,
+        "consecutive_failure_threshold": EARLY_FALLBACK_AFTER_CONSECUTIVE_FAILURES,
+        "max_certificates": MAX_CERTIFICATES,
         "status": "partial_or_success" if certificates else ("query_failed" if query_failed else "no_parseable_certificates"),
     }
     return certificates, summary
 
 
-def collect_certspotter(domain: str, domain_dir: Path, collected_at_utc: str, errors: list[dict[str, str]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def collect_certspotter(domain: str, domain_dir: Path, collected_at_utc: str, errors: list[dict[str, str]], *, max_certificates: int = MAX_CERTIFICATES) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     raw_dir = domain_dir / "raw" / "cert-spotter"
     raw_dir.mkdir(parents=True, exist_ok=True)
     all_records: list[dict[str, Any]] = []
@@ -356,6 +382,9 @@ def collect_certspotter(domain: str, domain_dir: Path, collected_at_utc: str, er
                 break
             total_issuances += len(payload)
             for issuance in payload:
+                if len(all_records) >= max_certificates:
+                    truncated = True
+                    break
                 if not isinstance(issuance, dict):
                     continue
                 names = normalize_names(issuance.get("dns_names"))
@@ -416,6 +445,9 @@ def collect_certspotter(domain: str, domain_dir: Path, collected_at_utc: str, er
                         "error": f"issuance {issuance.get('id')}: {str(exc)[:1000]}",
                     })
 
+            if len(all_records) >= max_certificates:
+                truncated = True
+                break
             next_after = str(payload[-1].get("id", "")) if isinstance(payload[-1], dict) else ""
             if not next_after or next_after in seen_after:
                 break
@@ -441,6 +473,7 @@ def collect_certspotter(domain: str, domain_dir: Path, collected_at_utc: str, er
         "pages": page_summaries,
         "issuances_seen": total_issuances,
         "certificate_records_parsed": len(all_records),
+        "max_certificates": max_certificates,
         "max_pages": MAX_CERTSPOTTER_PAGES,
         "page_limit_reached": truncated,
         "status": "partial_or_success" if all_records else "no_parseable_certificates",
@@ -475,8 +508,20 @@ def run(domain: str, sector: str, output: Path, schema: Path) -> int:
     # certificate bytes. If crt.sh yielded a partial set, Cert Spotter fills
     # gaps; SHA-256 deduplication happens before building the CBOM.
     if crt_summary["status"] != "partial_or_success" or crt_summary["download_failures"] > 0:
-        spotter_records, cert_summary = collect_certspotter(domain, domain_dir, collected_at, errors)
-        records.extend(spotter_records)
+        already_unique = {item["fingerprint_sha256"] for item in records}
+        remaining_sample = max(0, MAX_CERTIFICATES - len(already_unique))
+        if remaining_sample:
+            spotter_records, cert_summary = collect_certspotter(
+                domain, domain_dir, collected_at, errors,
+                max_certificates=remaining_sample,
+            )
+            records.extend(spotter_records)
+        else:
+            cert_summary = {
+                "provider": "Cert Spotter APIv1",
+                "status": "not_queried_sample_limit_reached",
+                "max_certificates": MAX_CERTIFICATES,
+            }
 
     deduplicated: dict[str, dict[str, Any]] = {}
     for item in records:
