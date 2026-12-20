@@ -3,7 +3,7 @@ name: Archive historical GitHub Actions job logs
 on:
   push:
     branches:
-      - evidence/archive-job-log-50632459672-2026-12-20
+      - evidence/archive-job-log-*
 
 permissions:
   actions: read
