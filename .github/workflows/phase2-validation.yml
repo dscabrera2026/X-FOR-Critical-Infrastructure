@@ -139,21 +139,27 @@ jobs:
             --output "${tsa}/DigiCert-TSA-intermediate.pem"
           curl --fail --location --retry 3 --silent --show-error \
             "${base}/DigiCertTrustedRootG4.cer" \
-            --output "${tsa}/DigiCert-Trusted-Root-G4.cer"
+            --output "${tsa}/DigiCert-Trusted-Root-G4-cross.cer"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://cacerts.digicert.com/DigiCertAssuredIDRootCA.crt.pem" \
+            --output "${tsa}/DigiCert-Assured-ID-Root-CA.pem"
 
           intermediate_fp="$(openssl x509 -in "${tsa}/DigiCert-TSA-intermediate.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"
           test "${intermediate_fp}" = 'CA0B1554ECD901EA19DCAD8749E9F2648C8D6DFCEA1ADD9D2C2109415BB82CCD'
-          openssl x509 -inform DER -in "${tsa}/DigiCert-Trusted-Root-G4.cer" -out "${tsa}/DigiCert-Trusted-Root-G4.pem" 2>/dev/null || \
-            openssl x509 -inform PEM -in "${tsa}/DigiCert-Trusted-Root-G4.cer" -out "${tsa}/DigiCert-Trusted-Root-G4.pem"
-          root_fp="$(openssl x509 -in "${tsa}/DigiCert-Trusted-Root-G4.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"
-          test "${root_fp}" = '33846B545A49C9BE4903C60E01713C1BD4E4EF31EA65CD95D69E62794F30B941'
-          printf 'DigiCert TSA intermediate SHA-256: %s\nDigiCert Trusted Root G4 SHA-256: %s\n' "${intermediate_fp}" "${root_fp}" | tee "${tsa}/trust-chain-pins.txt"
+          openssl x509 -inform DER -in "${tsa}/DigiCert-Trusted-Root-G4-cross.cer" -out "${tsa}/DigiCert-Trusted-Root-G4-cross.pem" 2>/dev/null || \
+            openssl x509 -inform PEM -in "${tsa}/DigiCert-Trusted-Root-G4-cross.cer" -out "${tsa}/DigiCert-Trusted-Root-G4-cross.pem"
+          cross_fp="$(openssl x509 -in "${tsa}/DigiCert-Trusted-Root-G4-cross.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"
+          test "${cross_fp}" = '33846B545A49C9BE4903C60E01713C1BD4E4EF31EA65CD95D69E62794F30B941'
+          anchor_fp="$(openssl x509 -in "${tsa}/DigiCert-Assured-ID-Root-CA.pem" -noout -fingerprint -sha256 | cut -d= -f2 | tr -d ':')"
+          test "${anchor_fp}" = '3E9099B5015E8F486C00BCEA9D111EE721FABA355A89BCF1DF69561E3DC6325C'
+          cat "${tsa}/DigiCert-TSA-intermediate.pem" "${tsa}/DigiCert-Trusted-Root-G4-cross.pem" > "${tsa}/DigiCert-TSA-untrusted-chain.pem"
+          printf 'DigiCert TSA intermediate SHA-256: %s\\nDigiCert Trusted Root G4 cross-certificate SHA-256: %s\\nDigiCert Assured ID Root CA anchor SHA-256: %s\\n' "${intermediate_fp}" "${cross_fp}" "${anchor_fp}" | tee "${tsa}/trust-chain-pins.txt"
 
           openssl ts -verify \
             -data "${evidence}/SOURCE_SHA256SUMS.txt" \
             -in "${tsa}/response.tsr" \
-            -CAfile "${tsa}/DigiCert-Trusted-Root-G4.pem" \
-            -untrusted "${tsa}/DigiCert-TSA-intermediate.pem" \
+            -CAfile "${tsa}/DigiCert-Assured-ID-Root-CA.pem" \
+            -untrusted "${tsa}/DigiCert-TSA-untrusted-chain.pem" \
             | tee "${tsa}/verification.log"
           openssl ts -reply -in "${tsa}/response.tsr" -text > "${tsa}/response-details.txt"
           grep -E 'Time stamp:|Policy OID:|Hash Algorithm:|Serial number:' "${tsa}/response-details.txt" | tee "${tsa}/summary.txt"
