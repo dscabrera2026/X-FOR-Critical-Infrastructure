@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Retrieve original job log archive from GitHub Actions API
+      - name: Retrieve original job log payload from GitHub Actions API
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -27,16 +27,25 @@ jobs:
           mkdir -p evidence/job-log-archive/extracted
           endpoint="https://api.github.com/repos/${REPOSITORY}/actions/jobs/${SOURCE_JOB_ID}/logs"
           status="$(curl --silent --show-error --location --fail \
-            --output evidence/job-log-archive/source-job-logs.zip \
+            --output evidence/job-log-archive/source-job-logs.payload \
             --write-out '%{http_code}' \
             --header "Accept: application/vnd.github+json" \
             --header "Authorization: Bearer ${GH_TOKEN}" \
             --header "X-GitHub-Api-Version: 2022-11-28" \
             "${endpoint}")"
           test "${status}" = "200"
-          test -s evidence/job-log-archive/source-job-logs.zip
-          unzip -t evidence/job-log-archive/source-job-logs.zip
-          unzip -q evidence/job-log-archive/source-job-logs.zip -d evidence/job-log-archive/extracted
+          test -s evidence/job-log-archive/source-job-logs.payload
+          file evidence/job-log-archive/source-job-logs.payload
+          echo "Payload bytes: $(wc -c < evidence/job-log-archive/source-job-logs.payload)"
+          echo "Payload first 16 bytes:"
+          od -An -tx1 -N16 evidence/job-log-archive/source-job-logs.payload
+          if unzip -tq evidence/job-log-archive/source-job-logs.payload >/dev/null 2>&1; then
+            echo "Detected ZIP payload; extracting without changing the preserved original."
+            unzip -q evidence/job-log-archive/source-job-logs.payload -d evidence/job-log-archive/extracted
+          else
+            echo "Payload is not ZIP; retaining original bytes and copying it as a readable raw log."
+            cp evidence/job-log-archive/source-job-logs.payload evidence/job-log-archive/extracted/source-job-logs.txt
+          fi
           cat > evidence/job-log-archive/SOURCE_METADATA.txt <<EOF
           Repository: ${REPOSITORY}
           Source workflow run ID: ${SOURCE_RUN_ID}
@@ -45,18 +54,18 @@ jobs:
           Download endpoint: ${endpoint}
           Retrieved at UTC: $(date -u +'%Y-%m-%dT%H:%M:%SZ')
           HTTP status: ${status}
-          Original payload: GitHub Actions job-log ZIP returned by the GitHub REST API.
+          Original payload: Exact response bytes from GitHub Actions job-log API after HTTP redirects.
           EOF
           (
             cd evidence/job-log-archive
-            sha256sum source-job-logs.zip > SHA256SUMS.txt
+            sha256sum source-job-logs.payload > SHA256SUMS.txt
             find extracted -type f -print0 | sort -z | xargs -0 -r sha256sum >> SHA256SUMS.txt
             sha256sum SOURCE_METADATA.txt >> SHA256SUMS.txt
           )
-          echo "Original job-log ZIP and extracted text files archived and hashed."
+          echo "Payload and extracted copy hashed:"
           cat evidence/job-log-archive/SHA256SUMS.txt
 
-      - name: Upload permanent-transfer artifact
+      - name: Upload original payload and verification manifest
         uses: actions/upload-artifact@v4
         with:
           name: xfor-original-job-log-50632459672-156234167458
